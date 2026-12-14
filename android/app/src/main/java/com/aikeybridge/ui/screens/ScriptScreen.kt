@@ -92,7 +92,7 @@ fun ScriptScreen(
 
     Column(modifier.fillMaxSize()) {
         SubHeader(onBack = onBack) {
-            if (onboarding) MonoText("BƯỚC 4 / 4", 10.sp, TextDim, letterSpacing = 1.2.sp)
+            if (onboarding) MonoText("STEP 4 / 4", 10.sp, TextDim, letterSpacing = 1.2.sp)
         }
         Column(
             Modifier
@@ -100,11 +100,11 @@ fun ScriptScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(start = 24.dp, end = 24.dp, top = 14.dp, bottom = 16.dp),
         ) {
-            ScreenTitle("Script nền", size = 26.sp)
+            ScreenTitle("Background script", size = 26.sp)
             Gap(10.dp)
             BodyText(
-                "Bản thuần Script nền — hoàn toàn không có dịch vụ Trợ năng trong APK nên dùng được mọi app ngân hàng. " +
-                    "Bấm bật một lần: app tự chạy các lệnh kích hoạt + chạy script ngầm trong RAM. Xong tắt Tuỳ chọn nhà phát triển & Gỡ lỗi USB, script vẫn chạy.",
+                "This background script version omits the Accessibility service for banking app compatibility. " +
+                    "Tap once to run setup commands and start the script in memory. You can then disable Developer options and USB debugging while the script runs.",
                 13.5.sp,
                 Muted,
                 lineHeight = 20.sp,
@@ -113,19 +113,19 @@ fun ScriptScreen(
             if (scriptContent == null) {
                 Gap(16.dp)
                 BodyText(
-                    "${config.profile.displayName} chưa có mẫu cửa sổ mặc định. Bấm “Dò cửa sổ trợ lý” bên dưới để tự bắt cửa sổ bằng Shizuku.",
+                    "No default window pattern for ${config.profile.displayName}. Tap “Detect assistant window” below to capture one via Shizuku.",
                     12.sp,
                     Warn,
                     lineHeight = 17.sp,
                 )
                 Gap(12.dp)
                 OutlineCta(
-                    text = "Dò cửa sổ trợ lý",
+                    text = "Detect assistant window",
                     onClick = onOpenTriggers,
                     modifier = Modifier.fillMaxWidth(),
                 )
             } else {
-                SectionLabel("Trạng thái", Modifier.padding(top = 12.dp))
+                SectionLabel("Status", Modifier.padding(top = 12.dp))
                 Panel {
                     Row(
                         Modifier
@@ -146,11 +146,11 @@ fun ScriptScreen(
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             BodyText(
                                 when {
-                                    status.busy -> "Đang kích hoạt & bật script…"
-                                    status.running == true -> "Đang chạy ngầm trong RAM"
-                                    status.running == false -> "Đã dừng"
-                                    startedThisBoot -> "Đang chạy (đã tắt Shizuku / Gỡ lỗi)"
-                                    else -> "Chưa bật từ lần khởi động máy này"
+                                    status.busy -> "Setting up and starting script…"
+                                    status.running == true -> "Running in memory"
+                                    status.running == false -> "Stopped"
+                                    startedThisBoot -> "Running (Shizuku / debugging off)"
+                                    else -> "Inactive since last boot"
                                 },
                                 14.sp,
                                 com.aikeybridge.ui.theme.TextMain,
@@ -158,13 +158,13 @@ fun ScriptScreen(
                             MonoText(
                                 when {
                                     status.running == true && status.detachedFromAdbd == true ->
-                                        "pid ${status.pid} · đã tách khỏi adbd · tắt Gỡ lỗi vẫn chạy"
+                                        "pid ${status.pid} · detached from adbd · runs with debugging off"
                                     status.running == true && status.detachedFromAdbd == false ->
-                                        "pid ${status.pid} · đang chạy ngầm · tắt Gỡ lỗi vẫn chạy"
+                                        "pid ${status.pid} · running in background even with debugging off"
                                     status.running == true -> "pid ${status.pid} · ${WatchScript.PATH}"
-                                    startedThisBoot -> "đã bật trong phiên khởi động này · gọi $wake để thử"
-                                    status.running == null -> "bật Shizuku để kích hoạt & khởi chạy"
-                                    else -> "hô $wake sẽ vẫn mở ${config.profile.assistantName}"
+                                    startedThisBoot -> "enabled since boot · say $wake to test"
+                                    status.running == null -> "start Shizuku to set up and launch"
+                                    else -> "saying $wake still opens ${config.profile.assistantName}"
                                 },
                                 9.sp,
                                 if (status.running == true || startedThisBoot) Accent else TextFaint,
@@ -172,7 +172,7 @@ fun ScriptScreen(
                         }
                         if (permissions.shizukuGranted) {
                             MonoText(
-                                "kiểm tra",
+                                "check",
                                 9.5.sp,
                                 TextLabel,
                                 Modifier
@@ -186,27 +186,27 @@ fun ScriptScreen(
 
                 if (status.running == true || startedThisBoot) {
                     val bankSafe = !permissions.devOptionsEnabled && !permissions.adbEnabled
-                    SectionLabel("Bước cuối · dùng app ngân hàng & VNeID", Modifier.padding(top = 12.dp))
+                    SectionLabel("Final step · banking apps & VNeID", Modifier.padding(top = 12.dp))
                     Panel {
                         NavRow(
                             title = if (bankSafe) {
-                                "Đã tắt Tùy chọn nhà phát triển & Gỡ lỗi ✓"
+                                "Developer options & debugging disabled ✓"
                             } else {
-                                "Tắt Tùy chọn nhà phát triển & Gỡ lỗi"
+                                "Disable Developer options & debugging"
                             },
                             subtitle = when {
                                 bankSafe ->
-                                    "dùng mọi app ngân hàng & VNeID bình thường · script vẫn chạy ngầm"
+                                    "ready for banking apps & VNeID · script still running"
                                 permissions.shizukuGranted ->
-                                    "chạm để Engine tự tắt ngay · script và Engine vẫn chạy ngầm"
+                                    "tap to disable via engine · script and engine keep running"
                                 else ->
-                                    "bắt buộc để dùng app ngân hàng · script vẫn chạy, chỉ mất khi khởi động lại máy"
+                                    "required for banking apps · script runs until reboot"
                             },
                             subColor = if (bankSafe) Accent else Warn,
                             trailing = when {
-                                bankSafe -> "đã tắt"
-                                permissions.shizukuGranted -> "tắt ngay"
-                                else -> "mở"
+                                bankSafe -> "disabled"
+                                permissions.shizukuGranted -> "disable now"
+                                else -> "open"
                             },
                             trailingColor = if (bankSafe) Accent else Warn,
                             onClick = if (bankSafe) {
@@ -221,12 +221,12 @@ fun ScriptScreen(
                     }
                 }
 
-                SectionLabel("Công cụ chạy lệnh (Engine & Shizuku dự phòng)", Modifier.padding(top = 12.dp))
+                SectionLabel("Command runner (engine & Shizuku backup)", Modifier.padding(top = 12.dp))
                 Segmented(
                     options = listOf(
-                        SegmentOption("Tự động (Cả 2)"),
+                        SegmentOption("Automatic (both)"),
                         SegmentOption("Shizuku"),
-                        SegmentOption("Engine nội bộ"),
+                        SegmentOption("Internal engine"),
                     ),
                     selected = when (shellBackend) {
                         ShellBackend.AUTO -> 0
@@ -246,22 +246,22 @@ fun ScriptScreen(
                 Panel {
                     val canAutoConnectWireless = permissions.adbWifiEnabled && permissions.wirelessAdbPaired
                     NavRow(
-                        title = "Engine nội bộ (Gỡ lỗi không dây 6 số)",
+                        title = "Internal engine (6-digit wireless debugging)",
                         subtitle = when {
                             permissions.engineDaemonRunning && !permissions.devOptionsEnabled && !permissions.adbEnabled ->
-                                "đang chạy ngầm · đã tắt Gỡ lỗi ✓"
+                                "running in background · debugging off ✓"
                             permissions.engineDaemonRunning ->
-                                "đã kết nối trong RAM (UID 2000) ✓"
+                                "connected in memory (UID 2000) ✓"
                             canAutoConnectWireless ->
-                                "đã ghép nối trước đó · chạm để kết nối lại"
+                                "paired previously · tap to reconnect"
                             else ->
-                                "chạm để ghép nối 6 số Gỡ lỗi không dây (không cần cài app ngoài)"
+                                "tap to pair wireless debugging with 6 digits (no external app)"
                         },
                         subColor = if (permissions.engineDaemonRunning) Accent else Warn,
                         trailing = when {
-                            permissions.engineDaemonRunning -> "sẵn sàng"
-                            canAutoConnectWireless -> "kết nối"
-                            else -> "ghép nối 6 số"
+                            permissions.engineDaemonRunning -> "ready"
+                            canAutoConnectWireless -> "connect"
+                            else -> "pair with 6 digits"
                         },
                         trailingColor = if (permissions.engineDaemonRunning) Accent else Warn,
                         onClick = when {
@@ -271,16 +271,16 @@ fun ScriptScreen(
                         },
                     )
                     NavRow(
-                        title = "Shizuku (App ngoài · Dự phòng ổn định)",
+                        title = "Shizuku (external backup)",
                         subtitle = when {
                             permissions.shizukuPermissionGranted ->
-                                "đã cấp quyền & kết nối Binder ✓ (tự dự phòng khi Engine lỗi)"
+                                "authorized & Binder connected ✓ (automatic backup)"
                             permissions.shizukuBinderAlive ->
-                                "Shizuku đang chạy · chạm để cấp quyền ngay"
+                                "Shizuku running · tap to authorize"
                             permissions.shizukuAppInstalled ->
-                                "đã cài Shizuku · chạm để mở app Shizuku & bấm Start"
+                                "Shizuku installed · tap to open and press Start"
                             else ->
-                                "dự phòng khi Engine nội bộ lỗi · chạm để cài hoặc mở Shizuku"
+                                "backup for internal engine · tap to install or open Shizuku"
                         },
                         subColor = when {
                             permissions.shizukuPermissionGranted -> Accent
@@ -288,10 +288,10 @@ fun ScriptScreen(
                             else -> TextFaint
                         },
                         trailing = when {
-                            permissions.shizukuPermissionGranted -> "sẵn sàng"
-                            permissions.shizukuBinderAlive -> "cấp quyền"
-                            permissions.shizukuAppInstalled -> "mở app"
-                            else -> "cài đặt"
+                            permissions.shizukuPermissionGranted -> "ready"
+                            permissions.shizukuBinderAlive -> "authorize"
+                            permissions.shizukuAppInstalled -> "open app"
+                            else -> "install"
                         },
                         trailingColor = if (permissions.shizukuPermissionGranted) Accent else Warn,
                         onClick = onConnectShizuku,
@@ -299,59 +299,59 @@ fun ScriptScreen(
                     )
                 }
 
-                SectionLabel("Cấu hình & Cửa sổ bắt", Modifier.padding(top = 12.dp))
+                SectionLabel("Configuration & window detection", Modifier.padding(top = 12.dp))
                 Panel {
                     NavRow(
-                        title = "Quyền bắt buộc & Ảnh hướng dẫn",
+                        title = "Required permissions & illustrated guide",
                         subtitle = if (permissions.ready) {
-                            "đã đủ ${permissions.coreGrantedCount}/${permissions.coreTotalCount} mục · xem ảnh hoặc mở cài đặt"
+                            "${permissions.coreGrantedCount}/${permissions.coreTotalCount} enabled · view images or open settings"
                         } else {
-                            "đã bật ${permissions.coreGrantedCount}/${permissions.coreTotalCount} mục · mở thẳng quyền Google, Gemini, Pin, Màn hình khóa"
+                            "${permissions.coreGrantedCount}/${permissions.coreTotalCount} enabled · open Google, Gemini, battery or lock screen settings"
                         },
                         subColor = if (permissions.ready) Accent else Warn,
-                        trailing = "ảnh HD",
+                        trailing = "HD images",
                         trailingColor = Accent,
                         onClick = onOpenPermissions,
                     )
                     NavRow(
-                        title = "Google là trợ lý mặc định",
+                        title = "Google as default assistant",
                         subtitle = if (permissions.assistantDefault) {
-                            "đã đặt"
+                            "set"
                         } else {
-                            "tự động đặt khi bấm Bật script nền"
+                            "set automatically when starting background script"
                         },
                         subColor = if (permissions.assistantDefault) Accent else Warn,
-                        trailing = if (permissions.assistantDefault) null else "chi tiết",
+                        trailing = if (permissions.assistantDefault) null else "details",
                         onClick = onOpenSetup,
                     )
                     // Vivo giấu trang trợ lý số khỏi Cài đặt → Ứng dụng mặc định: chỉ mở được bằng intent hệ thống.
                     NavRow(
-                        title = "Cho ${config.target.displayName} xem màn hình",
-                        subtitle = "bật \"Dùng dữ liệu của màn hình và ứng dụng\" để khoanh tròn để hỏi",
+                        title = "Allow ${config.target.displayName} to see the screen",
+                        subtitle = "enable “Use screen and app data” to circle and ask",
                         subColor = TextFaint,
-                        trailing = "mở",
+                        trailing = "open",
                         onClick = { Intents.openAssistantSettings(context, assistantAlreadySelected = true) },
                     )
                     NavRow(
-                        title = "Mẫu cửa sổ (${config.profile.assistantName})",
-                        subtitle = config.shellWatch?.panel ?: "chưa có",
+                        title = "Window patterns (${config.profile.assistantName})",
+                        subtitle = config.shellWatch?.panel ?: "none yet",
                         subColor = TextFaint,
-                        trailing = "dò thêm",
+                        trailing = "scan more",
                         onClick = onOpenTriggers,
                         divider = false,
                     )
                 }
                 Gap(10.dp)
                 BodyText(
-                    "Lưu ý: Script chạy riêng bằng quyền shell, không phụ thuộc app: tắt Tuỳ chọn nhà phát triển, Gỡ lỗi USB, dừng Shizuku, " +
-                        "vuốt tắt app hay dọn đa nhiệm đều không làm script dừng. Khởi động lại máy thì phải bật lại (cần Shizuku).",
+                    "The script runs independently with shell privileges. Disabling Developer options or USB debugging, stopping Shizuku, " +
+                        "closing the app or clearing recent apps will leave it running. Restart it after rebooting (requires Shizuku).",
                     11.sp,
                     TextFaint,
                     Modifier.padding(horizontal = 2.dp),
                     lineHeight = 16.sp,
                 )
 
-                SectionLabel("Không có Shizuku · chạy từ máy tính", Modifier.padding(top = 12.dp))
+                SectionLabel("Without Shizuku · run from computer", Modifier.padding(top = 12.dp))
                 val commands = WatchScript.adbCommands(scriptContent).joinToString("\n")
                 Text(
                     commands,
@@ -367,12 +367,12 @@ fun ScriptScreen(
                         .border(1.dp, Hairline, RoundedCornerShape(10.dp))
                         .clickable(role = Role.Button) {
                             context.getSystemService(ClipboardManager::class.java)
-                                ?.setPrimaryClip(ClipData.newPlainText("Script nền", commands))
-                            onMessage("Đã copy lệnh ADB bật script nền.")
+                                ?.setPrimaryClip(ClipData.newPlainText("Background script", commands))
+                            onMessage("ADB command to start background script copied.")
                         }
                         .padding(10.dp),
                 )
-                MonoText("chạm để copy", 9.sp, TextDim, Modifier.padding(start = 2.dp, top = 6.dp))
+                MonoText("tap to copy", 9.sp, TextDim, Modifier.padding(start = 2.dp, top = 6.dp))
             }
         }
 
@@ -388,18 +388,18 @@ fun ScriptScreen(
                 val preferShizuku = shellBackend == ShellBackend.SHIZUKU ||
                     (shellBackend == ShellBackend.AUTO && permissions.shizukuBinderAlive && !permissions.shizukuPermissionGranted)
                 val ctaText = when {
-                    status.busy -> "Đang kích hoạt & bật script…"
+                    status.busy -> "Setting up and starting script…"
                     !permissions.shizukuGranted && preferShizuku && permissions.shizukuBinderAlive ->
-                        "Cấp quyền Shizuku"
+                        "Authorize Shizuku"
                     !permissions.shizukuGranted && preferShizuku ->
-                        if (permissions.shizukuAppInstalled) "Mở ứng dụng Shizuku" else "Cài đặt Shizuku"
-                    !permissions.shizukuGranted && permissions.shizukuRunning -> "Cấp quyền Engine / Shizuku"
-                    !permissions.shizukuGranted && canAutoConnectWireless -> "Kết nối Engine (Gỡ lỗi không dây)"
-                    !permissions.shizukuGranted -> "Ghép nối Gỡ lỗi không dây (6 số)"
-                    status.running == true && devStillOn -> "Cập nhật Script & Tắt Gỡ lỗi"
-                    status.running == true -> "Kích hoạt & Bật lại script"
-                    devStillOn -> "Kích hoạt, Bật Script & Tắt Gỡ lỗi"
-                    else -> "Kích hoạt & Bật script nền"
+                        if (permissions.shizukuAppInstalled) "Open Shizuku" else "Install Shizuku"
+                    !permissions.shizukuGranted && permissions.shizukuRunning -> "Authorize engine / Shizuku"
+                    !permissions.shizukuGranted && canAutoConnectWireless -> "Connect engine (wireless debugging)"
+                    !permissions.shizukuGranted -> "Pair wireless debugging (6 digits)"
+                    status.running == true && devStillOn -> "Update script & disable debugging"
+                    status.running == true -> "Set up & restart script"
+                    devStillOn -> "Set up, start script & disable debugging"
+                    else -> "Set up & start background script"
                 }
                 val ctaAction: () -> Unit = when {
                     !permissions.shizukuGranted && preferShizuku -> onConnectShizuku
@@ -419,9 +419,9 @@ fun ScriptScreen(
                     if (preferShizuku) {
                         OutlineCta(
                             text = if (canAutoConnectWireless) {
-                                "Hoặc kết nối Engine nội bộ (Gỡ lỗi không dây)"
+                                "Or connect internal engine (wireless debugging)"
                             } else {
-                                "Hoặc ghép nối Engine nội bộ (6 số)"
+                                "Or pair internal engine (6 digits)"
                             },
                             onClick = if (canAutoConnectWireless) onConnectBuiltInEngine else onStartWirelessPairing,
                             modifier = Modifier.fillMaxWidth(),
@@ -429,9 +429,9 @@ fun ScriptScreen(
                     } else {
                         OutlineCta(
                             text = when {
-                                permissions.shizukuBinderAlive -> "Dùng Shizuku (Đang chạy · chạm cấp quyền)"
-                                permissions.shizukuAppInstalled -> "Dùng Shizuku dự phòng (Mở app Shizuku)"
-                                else -> "Dùng Shizuku dự phòng (Tải ứng dụng)"
+                                permissions.shizukuBinderAlive -> "Use Shizuku (running · tap to authorize)"
+                                permissions.shizukuAppInstalled -> "Use Shizuku backup (open app)"
+                                else -> "Use Shizuku backup (download app)"
                             },
                             onClick = onConnectShizuku,
                             modifier = Modifier.fillMaxWidth(),
@@ -442,13 +442,13 @@ fun ScriptScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         if (devStillOn) {
                             OutlineCta(
-                                text = "Tắt Gỡ lỗi ngay",
+                                text = "Disable debugging now",
                                 onClick = onLockDevMode,
                                 modifier = Modifier.weight(1f),
                             )
                         }
                         OutlineCta(
-                            text = "Tắt script",
+                            text = "Stop script",
                             onClick = onStop,
                             modifier = Modifier.weight(1f),
                         )
@@ -456,7 +456,7 @@ fun ScriptScreen(
                 }
             }
             if (onboarding) {
-                OutlineCta(text = "Xong · vào app", onClick = onFinish, modifier = Modifier.fillMaxWidth())
+                OutlineCta(text = "Done · enter app", onClick = onFinish, modifier = Modifier.fillMaxWidth())
             }
         }
     }
@@ -467,9 +467,9 @@ internal data class ScriptStateUi(val label: String, val detail: String, val col
 
 @Composable
 internal fun scriptState(status: ScriptStatus, startedThisBoot: Boolean): ScriptStateUi = when {
-    status.busy -> ScriptStateUi("…", "đang xử lý", TextDim)
-    status.running == true -> ScriptStateUi("đang chạy", "pid ${status.pid} · không cần Trợ năng", Accent)
-    status.running == false -> ScriptStateUi("đã dừng", "chạm để bật lại", Danger)
-    startedThisBoot -> ScriptStateUi("có lẽ chạy", "cần Shizuku để kiểm tra", Warn)
-    else -> ScriptStateUi("chưa bật", "chạy ngầm · không dùng Trợ năng", TextDim)
+    status.busy -> ScriptStateUi("…", "processing", TextDim)
+    status.running == true -> ScriptStateUi("running", "pid ${status.pid} · no Accessibility required", Accent)
+    status.running == false -> ScriptStateUi("stopped", "tap to restart", Danger)
+    startedThisBoot -> ScriptStateUi("likely running", "requires Shizuku to check", Warn)
+    else -> ScriptStateUi("inactive", "background operation · no Accessibility", TextDim)
 }

@@ -41,14 +41,14 @@ object WatchScript {
         val defaultKeyeventCmd = "input keyevent $keyevent"
         return buildString {
             appendLine("#!/system/bin/sh")
-            appendLine("# AI Key Bridge — script nền (Shizuku/ADB). Bỏ qua HUP/INT/TERM để rút cáp không chết.")
+            appendLine("# AI Key Bridge background script (Shizuku/ADB). Ignore disconnect signals.")
             appendLine("exec </dev/null >/dev/null 2>&1")
             appendLine("trap \"\" HUP INT TERM")
-            appendLine("# Tắt Gỡ lỗi / Tuỳ chọn nhà phát triển thì init dừng adbd và giết cả nhóm tiến trình (cgroup) của nó.")
-            appendLine("# Chuyển sang nhóm gốc như Shizuku, logcat/input sinh ra sau đó cũng nằm ngoài nhóm của adbd.")
+            appendLine("# Disabling debugging stops adbd and its process group.")
+            appendLine("# Move to the root group so child processes stay outside adbd.")
             appendLine("for cg in $ESCAPE_CGROUPS; do echo \$\$ 2>/dev/null > \"\$cg/cgroup.procs\"; done")
-            appendLine("# Trên Vivo OriginOS, dừng mọi app_process akb_engine cũ để VivoCommonService giữ HasShellAppProc=false.")
-            appendLine("# Tuyệt đối không tự ý bật adb_wifi_enabled=1 để tránh bung popup Gỡ lỗi không dây liên tục.")
+            appendLine("# Stop legacy akb_engine instances on OriginOS.")
+            appendLine("# Leave wireless debugging off to avoid repeated prompts.")
             appendLine("ps -A -o PID,ARGS 2>/dev/null | grep -E '[a]kb_engine|[c]om\\.aikeybridge:shell|[c]om\\.android\\.commands\\.content\\.Content' | while read p r; do kill -9 \$p 2>/dev/null; done")
             appendLine("pm grant com.aikeybridge android.permission.WRITE_SECURE_SETTINGS 2>/dev/null")
             appendLine("LOG='$eventLog'")
@@ -65,16 +65,16 @@ object WatchScript {
             appendLine("else")
             appendLine("  rm -f ${EngineDaemonMain.PATH}.tmp 2>/dev/null")
             appendLine("fi")
-            appendLine("# Chẩn đoán đọc được cả khi Shizuku đã chết: trạng thái lúc khởi động + nhịp còn sống mỗi ${ALIVE_INTERVAL_S}s.")
+            appendLine("# Record startup status and heartbeat every ${ALIVE_INTERVAL_S}s.")
             appendLine(
                 "{ echo \"start \$(date '+%F %T') pid=\$\$ ppid=\$PPID uid=\$(id -u) ctx=\$(cat /proc/self/attr/current 2>/dev/null)\"; " +
                     "cat /proc/\$\$/cgroup; } > \"\$DIR/$STATE_FILE\" 2>/dev/null",
             )
             appendLine("( while true; do date '+%F %T' > \"\$DIR/$ALIVE_FILE\" 2>/dev/null; sleep $ALIVE_INTERVAL_S; done ) </dev/null >/dev/null 2>&1 &")
             if (activeMic != null) {
-                appendLine("# Toạ độ nút Micro của lớp phủ: ưu tiên tính theo dp (wm density + navigation_mode) từ mép phải/dưới")
-                appendLine("# vì thanh nhập FloatyActivity neo 2 nút phải cố định theo dp (Mic cách mép phải ~113dp),")
-                appendLine("# tránh chạm nhầm vào ô 'Hỏi Gemini' làm bật bàn phím trên màn rộng dp (X200 Ultra / 411dp) hoặc điều hướng 3 nút.")
+                appendLine("# Compute mic position from density and navigation mode.")
+                appendLine("# The mic is anchored about 113dp from the right.")
+                appendLine("# Avoid tapping the text field on wide displays.")
                 appendLine("set -- \$(wm size | tail -1 | sed 's/.*: //; s/x/ /')")
                 appendLine("MX=\$((\$1 * ${permille(activeMic.x)} / 1000)); MY=\$((\$2 * ${permille(activeMic.y)} / 1000))")
                 appendLine("D=\$(wm density 2>/dev/null | tail -1 | sed 's/.*: //')")
@@ -91,7 +91,7 @@ object WatchScript {
             appendLine("  logcat -b events -c")
             appendLine("  line=\$(logcat -b events -e '$pattern' -m 1)")
             appendLine("  case \"\$line\" in")
-            appendLine("    # Cửa sổ trợ lý gốc tự đóng cũng sinh dòng có tên nó: bỏ qua, không mở trợ lý ngoài ý muốn.")
+            appendLine("    # Ignore events from the original assistant closing.")
             appendLine("    *\"Focus leaving\"*) continue ;;")
             appendLine("    $panelCase) input keyevent 4; kind=voice; sleep $dismiss ;;")
             appendLine("    *) kind=button ;;")
@@ -104,7 +104,7 @@ object WatchScript {
                 appendLine("    sleep 0.5")
                 appendLine("    input keyevent $keyevent")
                 appendLine("  fi")
-                appendLine("  echo \"\$(date +%T) \$kind · đã gửi phím $keyevent\" > \"\$DIR/$TRACE_FILE\" 2>/dev/null")
+                appendLine("  echo \"\$(date +%T) \$kind · sent key $keyevent\" > \"\$DIR/$TRACE_FILE\" 2>/dev/null")
             } else {
                 appendLine("  if ! dumpsys power 2>/dev/null | grep -q 'mWakefulness=Awake'; then")
                 appendLine("    input keyevent 224")
@@ -119,7 +119,7 @@ object WatchScript {
                     appendLine("    $buttonCmd")
                     appendLine("  fi")
                 }
-                appendLine("  echo \"\$(date +%T) \$kind · đã gọi hành động\" > \"\$DIR/$TRACE_FILE\" 2>/dev/null")
+                appendLine("  echo \"\$(date +%T) \$kind · action invoked\" > \"\$DIR/$TRACE_FILE\" 2>/dev/null")
             }
             if (activeMic != null) {
                 val onlyKind = when {
@@ -132,8 +132,8 @@ object WatchScript {
                     appendLine("  if [ \"\$kind\" = \"$onlyKind\" ]; then")
                 }
                 val focused = "timeout 2 dumpsys window displays 2>/dev/null | grep -q 'mCurrentFocus=.*${activeMic.window}'"
-                appendLine("$indent  # Chỉ chạm khi lớp phủ đã giữ focus và đứng yên: chạm lúc lớp phủ còn trượt lên là trúng ô nhập chữ,")
-                appendLine("$indent  # chạm khi chưa hiện là trúng app bên dưới. timeout để script không kẹt và bỏ lỡ lần gọi sau.")
+                appendLine("$indent  # Wait for stable overlay focus before tapping.")
+                appendLine("$indent  # Limit tap duration to avoid blocking the script.")
                 appendLine("$indent  i=0")
                 appendLine("$indent  while [ \$i -lt $MIC_TRIES ]; do")
                 appendLine("$indent    if $focused; then")
@@ -141,22 +141,22 @@ object WatchScript {
                 appendLine("$indent      if timeout 2 dumpsys input_method 2>/dev/null | grep -q 'mInputShown=true'; then")
                 appendLine("$indent        input keyevent 4; sleep 0.4")
                 appendLine("$indent      fi")
-                appendLine("$indent      $focused && timeout 2 input tap \$MX \$MY && echo \"\$(date +%T) chạm Micro\" >> \"\$DIR/$TRACE_FILE\" 2>/dev/null")
+                appendLine("$indent      $focused && timeout 2 input tap \$MX \$MY && echo \"\$(date +%T) tapped mic\" >> \"\$DIR/$TRACE_FILE\" 2>/dev/null")
                 appendLine("$indent      sleep 0.35")
                 appendLine("$indent      if timeout 2 dumpsys input_method 2>/dev/null | grep -q 'mInputShown=true'; then")
                 appendLine("$indent        input keyevent 4; sleep 0.4")
-                appendLine("$indent        $focused && timeout 2 input tap \$MX \$MY && echo \"\$(date +%T) đóng bàn phím & chạm lại Micro\" >> \"\$DIR/$TRACE_FILE\" 2>/dev/null")
+                appendLine("$indent        $focused && timeout 2 input tap \$MX \$MY && echo \"\$(date +%T) closed keyboard and tapped mic again\" >> \"\$DIR/$TRACE_FILE\" 2>/dev/null")
                 appendLine("$indent        sleep 0.35; timeout 2 dumpsys input_method 2>/dev/null | grep -q 'mInputShown=true' && input keyevent 4")
                 appendLine("$indent      fi")
                 appendLine("$indent      break")
                 appendLine("$indent    fi")
-                appendLine("$indent    # Dọn đa nhiệm giết cả dịch vụ trợ lý của Google; phím đầu tới lúc nó đang chạy lại thì bị bỏ qua.")
-                appendLine("$indent    [ \$i -eq $MIC_RESEND_AT ] && timeout 2 input keyevent $keyevent && echo \"\$(date +%T) gửi lại phím $keyevent\" >> \"\$DIR/$TRACE_FILE\" 2>/dev/null")
+                appendLine("$indent  # Retry if Google services are restarting.")
+                appendLine("$indent    [ \$i -eq $MIC_RESEND_AT ] && timeout 2 input keyevent $keyevent && echo \"\$(date +%T) resent key $keyevent\" >> \"\$DIR/$TRACE_FILE\" 2>/dev/null")
                 if (activeMic.owner != null) {
-                    appendLine("$indent    # App trợ lý có lúc kẹt, từ chối mọi lời gọi (\"Invocation source … is not enabled\") tới khi khởi động lại.")
+                    appendLine("$indent  # Restart an unresponsive assistant.")
                     appendLine(
                         "$indent    [ \$i -eq 14 ] && timeout 3 am force-stop ${activeMic.owner} && sleep 1 && timeout 2 input keyevent $keyevent && " +
-                            "echo \"\$(date +%T) khởi động lại ${activeMic.owner}, gửi lại phím\" >> \"\$DIR/$TRACE_FILE\" 2>/dev/null",
+                            "echo \"\$(date +%T) restarted ${activeMic.owner}, resent key\" >> \"\$DIR/$TRACE_FILE\" 2>/dev/null",
                     )
                 }
                 appendLine("$indent    sleep 0.2; i=\$((i + 1))")

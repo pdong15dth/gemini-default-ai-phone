@@ -69,7 +69,7 @@ fun DeviceScreen(
 
     Column(modifier.fillMaxSize()) {
         SubHeader(onBack = onBack) {
-            MonoText("BƯỚC 1 / 4", 10.sp, TextDim, letterSpacing = 1.2.sp)
+            MonoText("STEP 1 / 4", 10.sp, TextDim, letterSpacing = 1.2.sp)
         }
         Column(
             Modifier
@@ -77,10 +77,10 @@ fun DeviceScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(start = 26.dp, end = 26.dp, top = 14.dp, bottom = 16.dp),
         ) {
-            ScreenTitle("Máy của bạn")
+            ScreenTitle("Your device")
             Gap(10.dp)
             BodyText(
-                "App tự nhận diện hãng và ROM để biết trợ lý gốc trông như thế nào. Sai thì chọn lại bên dưới.",
+                "The app detects your brand and ROM to recognize the original assistant. Correct the selection below if needed.",
                 13.5.sp,
                 Muted,
                 lineHeight = 20.sp,
@@ -128,9 +128,9 @@ fun DeviceScreen(
                         StatusDot(if (detected != null) Accent else Warn, 6.dp)
                         MonoText(
                             when {
-                                detected == null -> "chưa có profile cho ${device.manufacturer.lowercase()}"
-                                detected.verified -> "nhận diện: ${detected.displayName}"
-                                else -> "nhận diện: ${detected.displayName} · beta"
+                                detected == null -> "no profile for ${device.manufacturer.lowercase()}"
+                                detected.verified -> "detected: ${detected.displayName}"
+                                else -> "detected: ${detected.displayName} · beta"
                             },
                             9.5.sp,
                             if (detected != null) TextLabel else Warn,
@@ -139,21 +139,21 @@ fun DeviceScreen(
                 }
             }
 
-            SectionLabel("Hãng điện thoại", Modifier.padding(top = 14.dp))
+            SectionLabel("Phone brand", Modifier.padding(top = 14.dp))
             Panel {
                 profiles.forEach { profile ->
                     ProfileRow(
                         name = profile.displayName,
                         subtitle = "${profile.assistantName} · ${profile.os}",
                         selected = selected == profile.id,
-                        tag = if (profile.verified) "đã kiểm chứng" to Accent else "beta" to Warn,
+                        tag = if (profile.verified) "verified" to Accent else "beta" to Warn,
                         matched = profile.id == detected?.id,
                         onClick = { selected = profile.id },
                     )
                 }
                 ProfileRow(
-                    name = "Hãng khác",
-                    subtitle = "dò cửa sổ trợ lý sau khi cấp quyền",
+                    name = "Other brand",
+                    subtitle = "scan assistant windows after granting permissions",
                     selected = selected == OemProfile.GENERIC_ID,
                     tag = null,
                     divider = false,
@@ -164,11 +164,11 @@ fun DeviceScreen(
             BodyText(
                 when {
                     chosen == null ->
-                        "Không sao — sau bước Cấp quyền, vào Cài đặt → Trợ lý gốc & trigger, bấm Dò rồi gọi trợ lý của máy để app học cửa sổ đó."
+                        "After granting permissions, open Settings → Original assistant & triggers, tap Scan and invoke your assistant to teach the app its window pattern."
                     !chosen.verified ->
-                        "Profile ${chosen.displayName} đang ở mức beta, chưa thử trên máy thật. Nếu gọi ${chosen.assistantName} mà app không phản ứng, dùng Dò trợ lý."
+                        "The ${chosen.displayName} profile is in beta and untested on hardware. If invoking ${chosen.assistantName} has no effect, tap Detect assistant."
                     else ->
-                        "${chosen.displayName} đã được kiểm chứng trên máy thật với ${chosen.assistantName}."
+                        "${chosen.displayName} verified on hardware with ${chosen.assistantName}."
                 },
                 11.sp,
                 TextFaint,
@@ -185,9 +185,9 @@ fun DeviceScreen(
             val keepsAuto = selected == (detected?.id ?: OemProfile.GENERIC_ID)
             PrimaryCta(
                 text = when {
-                    !keepsAuto -> "Dùng lựa chọn này · Tiếp tục"
-                    detected != null -> "Đúng máy này · Tiếp tục"
-                    else -> "Tiếp tục"
+                    !keepsAuto -> "Use selection · Continue"
+                    detected != null -> "Correct device · Continue"
+                    else -> "Continue"
                 },
                 onClick = { onConfirm(if (keepsAuto) null else selected) },
                 modifier = Modifier.fillMaxWidth(),

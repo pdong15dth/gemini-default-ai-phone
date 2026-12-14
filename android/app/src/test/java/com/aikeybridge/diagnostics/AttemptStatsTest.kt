@@ -27,7 +27,7 @@ class AttemptStatsTest {
         assertNull(summary.avgMs)
         assertEquals(7, summary.days.size)
         assertTrue(summary.days.last().today)
-        assertEquals("CN", summary.days.last().label)
+        assertEquals("Sun", summary.days.last().label)
     }
 
     @Test

@@ -51,7 +51,7 @@ class LaunchActivity : Activity() {
                 ActionMode.GEMINI_SCREEN -> {
                     val assist = AssistOverlay.launch(this)
                     val res = if (assist.ok || config == null) assist else AssistantLauncher.launch(this, config.target)
-                    res to "Gemini · Hỏi màn hình"
+                    res to "Gemini · Ask about screen"
                 }
                 ActionMode.GEMINI_VOICE, ActionMode.DEFAULT -> {
                     if (config == null) {
@@ -67,13 +67,13 @@ class LaunchActivity : Activity() {
             Diagnostics.log(
                 if (outcome.ok) Diagnostics.Level.SUCCESS else Diagnostics.Level.ERROR,
                 "shortcut",
-                "Gọi AI ($flowName): ${outcome.detail}",
+                "Launch AI ($flowName): ${outcome.detail}",
             )
             if (!fromScript) {
                 AttemptLog.record(
                     Attempt(
                         at = System.currentTimeMillis(),
-                        flow = "Lối tắt → $flowName",
+                        flow = "Shortcut → $flowName",
                         ok = outcome.ok,
                         durationMs = SystemClock.elapsedRealtime() - startedAt,
                         detail = outcome.detail,

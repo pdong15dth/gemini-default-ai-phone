@@ -64,8 +64,8 @@ fun LogsScreen(
     val recentEntries = remember(entries) { entries.asReversed().take(MAX_ROWS) }
 
     Column(modifier.fillMaxSize()) {
-        TabHeader("Chẩn đoán", "Nhật ký") {
-            Chip("7 ngày", textColor = TextIcon)
+        TabHeader("Diagnostics", "Logs") {
+            Chip("7 days", textColor = TextIcon)
         }
         LazyColumn(
             Modifier.weight(1f),
@@ -75,26 +75,26 @@ fun LogsScreen(
             item(key = "chart") { WeekChart(summary) }
             item(key = "head") {
                 SectionLabel(
-                    if (raw) "Log chi tiết" else "Sự kiện gần nhất",
+                    if (raw) "Detailed logs" else "Latest events",
                     Modifier
                         .hairlineBottom()
                         .padding(top = 4.dp),
-                    action = if (raw) "lượt chạy" else "tất cả",
+                    action = if (raw) "runs" else "all",
                     onAction = { raw = !raw },
                 )
             }
             if (raw) {
-                if (recentEntries.isEmpty()) item(key = "empty") { EmptyRow("Chưa có dòng log nào.") }
+                if (recentEntries.isEmpty()) item(key = "empty") { EmptyRow("No log entries yet.") }
                 itemsIndexed(recentEntries, key = { index, it -> "e_${index}_${it.id}" }) { _, it -> EntryRow(it) }
             } else {
                 if (recentAttempts.isEmpty()) {
-                    item(key = "empty") { EmptyRow("Chưa có lượt chuyển hướng nào. Gọi trợ lý gốc để thử.") }
+                    item(key = "empty") { EmptyRow("No redirects yet. Invoke the original assistant to test.") }
                 }
                 itemsIndexed(recentAttempts, key = { index, it -> "a_${index}_${it.at}" }) { _, it -> AttemptRow(it) }
             }
         }
         OutlineCta(
-            text = "Xuất log chẩn đoán · .zip",
+            text = "Export diagnostic logs · .zip",
             onClick = onExport,
             icon = R.drawable.lc_file_down,
             iconTint = Accent,
@@ -125,14 +125,14 @@ private fun RateRow(summary: AttemptSummary) {
                     BodyText("%", 18.sp, Accent, Modifier.padding(top = 8.dp), weight = FontWeight.SemiBold)
                 }
             }
-            MonoText("tỉ lệ chuyển hướng thành công", 9.sp, TextFaint)
+            MonoText("successful redirect rate", 9.sp, TextFaint)
         }
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            MonoText("${summary.total} lần · ${Format.seconds(summary.avgMs)} tb", 10.sp, TextIcon)
+            MonoText("${summary.total} runs · ${Format.seconds(summary.avgMs)} avg", 10.sp, TextIcon)
             when {
-                summary.failed == 0 -> MonoText("không có lỗi", 10.sp, TextFaint)
-                summary.micFailed > 0 -> MonoText("${summary.failed} lỗi · ${summary.micFailed} mic không bật", 10.sp, Danger)
-                else -> MonoText("${summary.failed} lỗi", 10.sp, Danger)
+                summary.failed == 0 -> MonoText("no errors", 10.sp, TextFaint)
+                summary.micFailed > 0 -> MonoText("${summary.failed} errors · ${summary.micFailed} mic failures", 10.sp, Danger)
+                else -> MonoText("${summary.failed} errors", 10.sp, Danger)
             }
         }
     }
@@ -146,7 +146,7 @@ private fun WeekChart(summary: AttemptSummary) {
             .fillMaxWidth()
             .padding(top = 20.dp, bottom = 4.dp)
             .semantics {
-                contentDescription = summary.days.joinToString { "${it.label}: ${it.total} lượt" }
+                contentDescription = summary.days.joinToString { "${it.label}: ${it.total} runs" }
             },
         verticalArrangement = Arrangement.spacedBy(7.dp),
     ) {

@@ -66,7 +66,7 @@ object ConfigResolver {
         val custom = settings.customTriggers.map { trigger ->
             TriggerSpec(
                 id = "custom:${trigger.packageName}/${trigger.className}",
-                label = "Tự dò · ${trigger.className.substringAfterLast('.')}",
+                label = "Auto-detect · ${trigger.className.substringAfterLast('.')}",
                 packageName = trigger.packageName,
                 classRegex = Regex(Regex.escape(trigger.className)),
                 custom = true,
@@ -104,7 +104,7 @@ object ConfigResolver {
             hardwareMode = settings.hardwareMode,
             logTriggers = profile.logTriggers + settings.customLogPatterns.mapNotNull { pattern ->
                 runCatching { Regex(pattern) }.getOrNull()?.let {
-                    LogTrigger(id = "custom-log:$pattern", label = "Tự dò log", pattern = it, custom = true)
+                    LogTrigger(id = "custom-log:$pattern", label = "Scan logs", pattern = it, custom = true)
                 }
             },
             dismissDelayMs = (settings.dismissDelayMs ?: profile.dismissDelayMs)
@@ -160,8 +160,8 @@ object ConfigResolver {
         id = OemProfile.GENERIC_ID,
         oem = "generic",
         os = "Android",
-        displayName = "Chưa có profile",
-        assistantName = "trợ lý gốc",
+        displayName = "No profile",
+        assistantName = "original assistant",
         wakePhrase = null,
         verified = false,
         match = emptyList(),
@@ -171,7 +171,7 @@ object ConfigResolver {
         shellWatch = null,
         cooldownMs = 1600,
         dismissDelayMs = 500,
-        autostartHint = "Cài đặt → Ứng dụng → AI Key Bridge → bật Tự khởi chạy và Pin không hạn chế.",
+        autostartHint = "Settings → Apps → AI Key Bridge → enable Auto-start and unrestricted battery use.",
         provisioning = emptyList(),
         restore = emptyList(),
     )

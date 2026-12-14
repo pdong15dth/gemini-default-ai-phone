@@ -36,18 +36,18 @@ object AssistantLauncher {
             val outcome = launchPackage(context, pkg, target.displayName)
             if (outcome.ok) return outcome
         }
-        return LaunchOutcome(false, "Chưa cài ${target.displayName} (${target.packages.joinToString()})")
+        return LaunchOutcome(false, "Missing ${target.displayName} (${target.packages.joinToString()})")
     }
 
     fun launchPackage(context: Context, pkg: String, displayName: String = pkg): LaunchOutcome {
         val intent = context.packageManager.getLaunchIntentForPackage(pkg)
-            ?: return LaunchOutcome(false, "Chưa cài $displayName ($pkg)")
+            ?: return LaunchOutcome(false, "Missing $displayName ($pkg)")
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
         val started = runCatching { context.startActivity(intent) }.isSuccess
         return if (started) {
-            LaunchOutcome(true, "Mở app → $pkg")
+            LaunchOutcome(true, "Open app → $pkg")
         } else {
-            LaunchOutcome(false, "Không mở được $displayName ($pkg)")
+            LaunchOutcome(false, "Cannot open $displayName ($pkg)")
         }
     }
 

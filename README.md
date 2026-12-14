@@ -1,5 +1,7 @@
 # AI Key Bridge
 
+[English description and setup](README-English.md)
+
 [![Phiên bản](https://img.shields.io/github/v/release/pdong15dth/gemini-default-ai-phone?label=Phi%C3%AAn%20b%E1%BA%A3n&logo=github&color=0969da)](https://github.com/pdong15dth/gemini-default-ai-phone/releases/latest)
 [![Lượt tải](https://img.shields.io/github/downloads/pdong15dth/gemini-default-ai-phone/total?label=L%C6%B0%E1%BB%A3t%20t%E1%BA%A3i&logo=android&logoColor=white&color=2ea44f)](https://github.com/pdong15dth/gemini-default-ai-phone/releases)
 [![Stars](https://img.shields.io/github/stars/pdong15dth/gemini-default-ai-phone?label=Stars&logo=github&color=eab308)](https://github.com/pdong15dth/gemini-default-ai-phone/stargazers)

@@ -162,7 +162,7 @@ class ShizukuShell(private val context: Context) : ShellRunner {
             }
         }
 
-        lastError ?: ShellResult(-1, "", "Chưa kết nối được Shizuku hoặc Engine nội bộ (Gỡ lỗi không dây).")
+        lastError ?: ShellResult(-1, "", "No connection to Shizuku or the internal engine (wireless debugging).")
     }
 
     private suspend fun execViaEngineDaemon(command: String): ShellResult? =
@@ -179,7 +179,7 @@ class ShizukuShell(private val context: Context) : ShellRunner {
                         service?.exec(command)
                     }
                     if (raw != null) return parse(raw)
-                    return ShellResult(-1, "", "Lệnh quá thời gian (${COMMAND_TIMEOUT_MS / 1000}s).")
+                    return ShellResult(-1, "", "Command timed out (${COMMAND_TIMEOUT_MS / 1000}s).")
                 } else {
                     userServiceBlocked = true
                 }
@@ -220,7 +220,7 @@ class ShizukuShell(private val context: Context) : ShellRunner {
                 }
             } ?: run {
                 runCatching { process.destroy() }
-                ShellResult(-1, "", "Lệnh quá thời gian (${COMMAND_TIMEOUT_MS / 1000}s).")
+                ShellResult(-1, "", "Command timed out (${COMMAND_TIMEOUT_MS / 1000}s).")
             }
         } catch (throwable: Throwable) {
             runCatching { process.destroy() }
@@ -262,7 +262,7 @@ class ShizukuShell(private val context: Context) : ShellRunner {
             stderr = json.optString("err"),
         )
     } catch (throwable: Throwable) {
-        ShellResult(-1, raw, "Không đọc được kết quả: ${throwable.message}")
+        ShellResult(-1, raw, "Cannot read result: ${throwable.message}")
     }
 
     companion object {

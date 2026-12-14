@@ -114,8 +114,8 @@ fun SetupScreen(
     val total = setup.steps.size
     val ran = setup.provisioningReport != null || setup.steps.any { it.status != StepStatus.PENDING }
     val copyAdb = {
-        copyToClipboard(context, "Lệnh ADB AI Key Bridge", setup.adbScript)
-        onMessage("Đã copy ${setup.steps.size} lệnh ADB.")
+        copyToClipboard(context, "AI Key Bridge ADB commands", setup.adbScript)
+        onMessage("Copied ${setup.steps.size} ADB commands.")
     }
 
     fun liveStepStatus(stepId: String): Boolean? = when (stepId) {
@@ -132,30 +132,30 @@ fun SetupScreen(
 
     fun manualStepAction(stepId: String): Pair<String, () -> Unit>? = when (stepId) {
         "assistant", "voice_interaction" ->
-            "Mở Trợ lý mặc định" to {
+            "Open default assistant" to {
                 Intents.openAssistantSettings(
                     context,
                     assistantAlreadySelected = permissions.assistantDefault && !permissions.screenContextEnabled,
                 )
             }
         "screen_context" ->
-            "Mở Trợ lý mặc định" to {
+            "Open default assistant" to {
                 Intents.openAssistantSettings(context, assistantAlreadySelected = true)
             }
         "overlay_google" ->
-            "Mở Cửa sổ nổi Google" to {
+            "Open Google floating windows" to {
                 Intents.openAppPermissions(context, Intents.GOOGLE_PACKAGE, perId = 10004)
             }
         "overlay_gemini" ->
-            "Mở Cửa sổ nổi Gemini" to {
+            "Open Gemini floating windows" to {
                 Intents.openAppPermissions(context, Intents.GEMINI_PACKAGE, perId = 10004)
             }
         "gemini_bg" ->
-            "Mở Bật lên dưới nền Gemini" to {
+            "Open Gemini background pop-ups" to {
                 Intents.openAppPermissions(context, Intents.GEMINI_PACKAGE, perId = 10007)
             }
         "battery_whitelist" ->
-            "Mở Pin dưới nền" to {
+            "Open background battery settings" to {
                 val targetPkg = when {
                     !permissions.googleBatteryUnrestricted -> Intents.GOOGLE_PACKAGE
                     !permissions.geminiBatteryUnrestricted -> Intents.GEMINI_PACKAGE
@@ -164,7 +164,7 @@ fun SetupScreen(
                 Intents.openBackgroundBatterySettings(context, targetPkg)
             }
         "vivo_agent_bg", "copilot_locale" ->
-            "Mở Đánh thức giọng nói" to { Intents.openVoiceWakeSettings(context) }
+            "Open voice wake-up" to { Intents.openVoiceWakeSettings(context) }
         else -> null
     }
 
@@ -176,16 +176,16 @@ fun SetupScreen(
         SubHeader(onBack = onBack) {
             val (label, color) = when {
                 permissions.shizukuPermissionGranted && permissions.engineDaemonRunning ->
-                    "shizuku + engine · sẵn sàng" to Accent
+                    "Shizuku + engine · ready" to Accent
                 permissions.shizukuPermissionGranted ->
-                    "shizuku · kết nối" to Accent
+                    "Shizuku · connected" to Accent
                 permissions.engineDaemonRunning && !permissions.devOptionsEnabled && !permissions.adbEnabled ->
-                    "engine · chạy ngầm (đã tắt gỡ lỗi)" to Accent
-                permissions.engineDaemonRunning -> "engine · kết nối" to Accent
-                permissions.shizukuGranted -> "shizuku · kết nối" to Accent
-                permissions.shizukuRunning -> "chờ cấp quyền" to Warn
-                permissions.adbWifiEnabled -> "gỡ lỗi không dây · sẵn sàng" to Warn
-                else -> "chưa kết nối engine / shizuku" to TextFaint
+                    "engine · running (debugging off)" to Accent
+                permissions.engineDaemonRunning -> "engine · connected" to Accent
+                permissions.shizukuGranted -> "Shizuku · connected" to Accent
+                permissions.shizukuRunning -> "awaiting permission" to Warn
+                permissions.adbWifiEnabled -> "wireless debugging · ready" to Warn
+                else -> "engine / Shizuku disconnected" to TextFaint
             }
             Chip(label, dot = color)
         }
@@ -197,18 +197,18 @@ fun SetupScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (stepLabel != null) MonoText(stepLabel, 10.sp, TextDim, letterSpacing = 1.2.sp)
-            ScreenTitle("Kích hoạt & vá lỗi", size = 26.sp)
+            ScreenTitle("Setup & fixes", size = 26.sp)
             MonoText(
-                "${config.profile.id} · ${config.target.id} · $total lệnh · tuỳ chọn",
+                "${config.profile.id} · ${config.target.id} · $total commands · optional",
                 9.5.sp,
                 TextFaint,
             )
             if (total > 0) {
                 BodyText(
                     if (config.target.shellKeyevent != null) {
-                        "Chạy tự động qua Shizuku hoặc bấm “Mở cài đặt” ở từng dòng để bật thủ công."
+                        "Run automatically via Shizuku or tap “Open settings” on each row to enable manually."
                     } else {
-                        "Không bắt buộc — chỉ vá lỗi cho ${config.profile.assistantName}."
+                        "Optional fixes for ${config.profile.assistantName} only."
                     },
                     12.sp,
                     TextDim,
@@ -236,16 +236,16 @@ fun SetupScreen(
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         BodyText(
                             if (permissions.ready) {
-                                "Hướng dẫn cấp quyền từng bước (kèm ảnh)"
+                                "Step-by-step permission guide (with images)"
                             } else {
-                                "Đang thiếu quyền — Mở hướng dẫn từng bước"
+                                "Missing permissions · Open step-by-step guide"
                             },
                             13.sp,
                             if (permissions.ready) CommunityTitle else TextMain,
                             weight = FontWeight.SemiBold,
                         )
                         MonoText(
-                            "Đã bật ${permissions.coreGrantedCount}/${permissions.coreTotalCount} mục · kèm ảnh chụp màn hình & nút mở cài đặt",
+                            "${permissions.coreGrantedCount}/${permissions.coreTotalCount} enabled · illustrations and settings links",
                             9.5.sp,
                             if (permissions.ready) Accent else Warn,
                         )
@@ -318,8 +318,8 @@ fun SetupScreen(
                     startCommand = shizukuStartCommand,
                     onShowAdb = { showAdb = true },
                     onCopyStart = { command ->
-                        copyToClipboard(context, "Khởi động Engine nội bộ", command)
-                        onMessage("Đã copy lệnh khởi động Engine nội bộ.")
+                        copyToClipboard(context, "Start internal engine", command)
+                        onMessage("Internal engine startup command copied.")
                     },
                     onPairWireless = onStartWirelessPairing,
                     onConnectShizuku = onConnectShizuku,
@@ -332,7 +332,7 @@ fun SetupScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     LucideIcon(R.drawable.lc_shield_check, TextFaint, 13.dp)
-                    BodyText("Mỗi lệnh đều đọc lại giá trị, không tin exit code", 11.sp, TextFaint)
+                    BodyText("Each command verifies the saved value independently of the exit code", 11.sp, TextFaint)
                 }
             }
             Gap(12.dp)
@@ -348,21 +348,21 @@ fun SetupScreen(
                 val preferShizuku = shellBackend == ShellBackend.SHIZUKU ||
                     (shellBackend == ShellBackend.AUTO && permissions.shizukuBinderAlive && !permissions.shizukuPermissionGranted)
                 val action: Triple<String, Int?, () -> Unit> = when {
-                    total == 0 -> Triple(if (onboarding) "Vào app" else "Xong", R.drawable.lc_check, onFinish)
-                    setup.running -> Triple("Đang chạy…", null, {})
+                    total == 0 -> Triple(if (onboarding) "Enter app" else "Done", R.drawable.lc_check, onFinish)
+                    setup.running -> Triple("Running…", null, {})
                     !permissions.shizukuGranted && preferShizuku ->
                         Triple(
-                            if (permissions.shizukuBinderAlive) "Cấp quyền Shizuku" else "Mở / Cài đặt Shizuku",
+                            if (permissions.shizukuBinderAlive) "Authorize Shizuku" else "Open / install Shizuku",
                             R.drawable.lc_terminal,
                             onConnectShizuku,
                         )
                     !permissions.shizukuGranted && (permissions.shizukuRunning || canAutoConnectWireless) ->
-                        Triple("Kết nối Engine / Shizuku", R.drawable.lc_terminal, onRequestShizuku)
+                        Triple("Connect engine / Shizuku", R.drawable.lc_terminal, onRequestShizuku)
                     !permissions.shizukuGranted ->
-                        Triple("Ghép nối Gỡ lỗi không dây (6 số)", R.drawable.lc_terminal, onStartWirelessPairing)
-                    setup.provisioningReport?.ok == true && onboarding -> Triple("Vào app", R.drawable.lc_check, onFinish)
-                    ran -> Triple("Chạy lại từ đầu", R.drawable.lc_rotate_ccw, onRun)
-                    else -> Triple("Chạy $total lệnh", R.drawable.lc_terminal, onRun)
+                        Triple("Pair wireless debugging (6 digits)", R.drawable.lc_terminal, onStartWirelessPairing)
+                    setup.provisioningReport?.ok == true && onboarding -> Triple("Enter app", R.drawable.lc_check, onFinish)
+                    ran -> Triple("Run again from start", R.drawable.lc_rotate_ccw, onRun)
+                    else -> Triple("Run $total commands", R.drawable.lc_terminal, onRun)
                 }
                 PrimaryCta(
                     text = action.first,
@@ -382,13 +382,13 @@ fun SetupScreen(
                             .clickable(role = Role.Button, onClick = copyAdb),
                         contentAlignment = Alignment.Center,
                     ) {
-                        LucideIcon(R.drawable.lc_copy, TextIcon, 16.dp, contentDescription = "Copy lệnh ADB")
+                        LucideIcon(R.drawable.lc_copy, TextIcon, 16.dp, contentDescription = "Copy ADB commands")
                     }
                 }
             }
             if (onboarding && total > 0 && setup.provisioningReport?.ok != true) {
                 BodyText(
-                    if (stepLabel == "BƯỚC 3 / 4") "Bỏ qua bước này" else "Làm sau, vào app",
+                    if (stepLabel == "STEP 3 / 4") "Skip this step" else "Later · enter app",
                     13.sp,
                     TextDim,
                     Modifier
@@ -406,11 +406,11 @@ fun SetupScreen(
         AlertDialog(
             onDismissRequest = { showAdb = false },
             containerColor = Surface,
-            title = { BodyText("Lệnh ADB", 18.sp, TextMain, weight = FontWeight.SemiBold) },
+            title = { BodyText("ADB commands", 18.sp, TextMain, weight = FontWeight.SemiBold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     BodyText(
-                        "Bật gỡ lỗi USB, cắm máy tính rồi dán vào PowerShell hoặc Terminal. Không cần root, không cần Shizuku.",
+                        "Enable USB debugging, connect to a computer and paste into PowerShell or Terminal. No root or Shizuku required.",
                         12.5.sp,
                         Muted,
                         lineHeight = 18.sp,
@@ -442,7 +442,7 @@ fun SetupScreen(
                 }) { BodyText("Copy", 14.sp, Accent, weight = FontWeight.SemiBold) }
             },
             dismissButton = {
-                TextButton(onClick = { showAdb = false }) { BodyText("Đóng", 14.sp, Muted) }
+                TextButton(onClick = { showAdb = false }) { BodyText("Close", 14.sp, Muted) }
             },
         )
     }
@@ -494,9 +494,9 @@ private fun CommandRow(
                 )
                 MonoText(
                     when {
-                        failed -> "$name · ${step.message.ifBlank { "lỗi" }}"
-                        missingLive -> "$name · đang tắt — cần bật"
-                        okLive -> "$name · đã bật"
+                        failed -> "$name · ${step.message.ifBlank { "error" }}"
+                        missingLive -> "$name · off — enable this"
+                        okLive -> "$name · enabled"
                         else -> "$name · $value"
                     },
                     9.sp,
@@ -510,7 +510,7 @@ private fun CommandRow(
             }
             if (onOpenManual != null) {
                 MonoText(
-                    if (missingLive) "Bật ↗" else "Cài đặt ↗",
+                    if (missingLive) "Enable ↗" else "Settings ↗",
                     9.sp,
                     if (missingLive) Warn else Accent,
                     Modifier
@@ -540,7 +540,7 @@ private fun CommandRow(
                         LinkAction(manualLabel, onOpenManual)
                     }
                     if (onOpenGuide != null) {
-                        LinkAction("Xem ảnh hướng dẫn", onOpenGuide)
+                        LinkAction("View illustrated guide", onOpenGuide)
                     }
                 }
             }
@@ -559,9 +559,9 @@ private fun FailCard(count: Int, body: String, onShowAdb: () -> Unit) {
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(9.dp),
     ) {
-        BodyText("$count lệnh chưa chạy được", 13.sp, DangerTitle, weight = FontWeight.SemiBold)
+        BodyText("$count commands failed", 13.sp, DangerTitle, weight = FontWeight.SemiBold)
         BodyText(body, 11.5.sp, DangerBody, lineHeight = 16.sp)
-        LinkAction("Xem lệnh ADB", onShowAdb)
+        LinkAction("View ADB commands", onShowAdb)
     }
 }
 
@@ -589,14 +589,14 @@ private fun ShizukuCard(
         BodyText(
             when {
                 permissions.shizukuPermissionGranted && permissions.engineDaemonRunning ->
-                    "Công cụ chạy lệnh: Cả Shizuku & Engine nội bộ đều sẵn sàng ✓"
+                    "Command runner: Shizuku & internal engine ready ✓"
                 permissions.shizukuPermissionGranted ->
-                    "Công cụ chạy lệnh: Shizuku đã kết nối ✓"
+                    "Command runner: Shizuku connected ✓"
                 permissions.engineDaemonRunning ->
-                    "Công cụ chạy lệnh: Engine nội bộ đã kết nối ✓"
-                permissions.shizukuBinderAlive -> "Shizuku đang chạy · chạm để cấp quyền"
-                permissions.adbWifiEnabled -> "Gỡ lỗi không dây đang bật · chọn Engine nội bộ hoặc Shizuku"
-                else -> "Chọn công cụ chạy lệnh: Engine nội bộ hoặc Shizuku (Dự phòng)"
+                    "Command runner: internal engine connected ✓"
+                permissions.shizukuBinderAlive -> "Shizuku running · tap to authorize"
+                permissions.adbWifiEnabled -> "Wireless debugging on · choose internal engine or Shizuku"
+                else -> "Choose command runner: internal engine or Shizuku (backup)"
             },
             13.sp,
             TextMain,
@@ -604,9 +604,9 @@ private fun ShizukuCard(
         )
         Segmented(
             options = listOf(
-                SegmentOption("Tự động (Cả 2)"),
+                SegmentOption("Automatic (both)"),
                 SegmentOption("Shizuku"),
-                SegmentOption("Engine nội bộ"),
+                SegmentOption("Internal engine"),
             ),
             selected = when (shellBackend) {
                 ShellBackend.AUTO -> 0
@@ -625,9 +625,9 @@ private fun ShizukuCard(
         BodyText(
             when {
                 permissions.shizukuBinderAlive ->
-                    "Ứng dụng Shizuku đang chạy sẵn trên máy — bấm “Dùng Shizuku” bên dưới để cấp quyền và chạy lệnh ngay."
+                    "Shizuku is running. Tap “Use Shizuku” below to authorize and run commands now."
                 else ->
-                    "Bạn có thể dùng Engine nội bộ (Ghép nối 6 số Gỡ lỗi không dây) hoặc dùng ứng dụng Shizuku làm dự phòng ổn định khi Engine nội bộ gặp lỗi."
+                    "Use the internal engine (6-digit wireless debugging pairing) or Shizuku as a backup if the engine fails."
             },
             11.5.sp,
             TextDim,
@@ -650,12 +650,12 @@ private fun ShizukuCard(
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            LinkAction("Ghép nối 6 số", onPairWireless)
+            LinkAction("Pair with 6 digits", onPairWireless)
             LinkAction(
-                if (permissions.shizukuBinderAlive) "Cấp quyền Shizuku" else "Dùng Shizuku",
+                if (permissions.shizukuBinderAlive) "Authorize Shizuku" else "Use Shizuku",
                 onConnectShizuku,
             )
-            LinkAction("Lệnh ADB", onShowAdb)
+            LinkAction("ADB commands", onShowAdb)
         }
     }
 }
@@ -672,10 +672,10 @@ private fun NoStepsCard(config: ActiveConfig) {
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        BodyText("Không cần lệnh shell", 13.sp, TextMain, weight = FontWeight.SemiBold)
+        BodyText("No shell commands required", 13.sp, TextMain, weight = FontWeight.SemiBold)
         BodyText(
-            "${config.target.displayName} được mở trực tiếp bằng gói ứng dụng, và ${config.profile.displayName} " +
-                "không cần vá thêm. Chỉ cần Trợ năng và Tự khởi chạy.",
+            "${config.target.displayName} opens directly by package name and ${config.profile.displayName} " +
+                "needs no fixes. Just enable Accessibility and Auto-start.",
             11.5.sp,
             TextDim,
             lineHeight = 16.sp,

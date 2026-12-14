@@ -128,7 +128,7 @@ fun SettingsScreen(
     val recentEntries = remember(entries, previewLimit) { entries.asReversed().take(previewLimit) }
 
     Column(modifier.fillMaxSize()) {
-        TabHeader("Nhật ký & Quản trị", "Hệ thống")
+        TabHeader("Logs & administration", "System")
 
         Column(
             Modifier
@@ -137,7 +137,7 @@ fun SettingsScreen(
                 .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 28.dp),
         ) {
             // 1. THỐNG KÊ & NHẬT KÝ HOẠT ĐỘNG (Hợp nhất từ LogsScreen)
-            SectionLabel("Hoạt động 7 ngày")
+            SectionLabel("7-day activity")
             Panel {
                 Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
@@ -155,12 +155,12 @@ fun SettingsScreen(
                                     BodyText("%", 16.sp, Accent, Modifier.padding(top = 6.dp), weight = FontWeight.SemiBold)
                                 }
                             }
-                            MonoText("tỉ lệ chuyển hướng thành công", 9.sp, TextFaint)
+                            MonoText("successful redirect rate", 9.sp, TextFaint)
                         }
                         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            MonoText("${summary.total} lượt · ${Format.seconds(summary.avgMs)} tb", 9.5.sp, TextIcon)
+                            MonoText("${summary.total} attempts · ${Format.seconds(summary.avgMs)} avg", 9.5.sp, TextIcon)
                             MonoText(
-                                if (summary.failed == 0) "không có lỗi" else "${summary.failed} lỗi trong 7 ngày",
+                                if (summary.failed == 0) "no errors" else "${summary.failed} errors in 7 days",
                                 9.sp,
                                 if (summary.failed == 0) Accent else Danger,
                             )
@@ -174,8 +174,8 @@ fun SettingsScreen(
             Gap(12.dp)
             Segmented(
                 options = listOf(
-                    SegmentOption("Lịch sử gọi AI ($attemptCount)"),
-                    SegmentOption("Log kỹ thuật ($entryCount)"),
+                    SegmentOption("AI launch history ($attemptCount)"),
+                    SegmentOption("Technical logs ($entryCount)"),
                 ),
                 selected = if (showRawLogs) 1 else 0,
                 onSelect = { showRawLogs = it == 1 },
@@ -184,7 +184,7 @@ fun SettingsScreen(
             Panel {
                 if (showRawLogs) {
                     if (recentEntries.isEmpty()) {
-                        BodyText("Chưa có dòng log kỹ thuật nào.", 12.sp, TextFaint, Modifier.padding(vertical = 16.dp))
+                        BodyText("No technical logs yet.", 12.sp, TextFaint, Modifier.padding(vertical = 16.dp))
                     } else {
                         recentEntries.forEachIndexed { idx, entry ->
                             SystemEntryRow(
@@ -202,7 +202,7 @@ fun SettingsScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 BodyText(
-                                    if (expandAllLogs) "Thu gọn danh sách" else "Xem thêm (${entries.size - 5} dòng)",
+                                    if (expandAllLogs) "Collapse list" else "Show more (${entries.size - 5} lines)",
                                     12.sp,
                                     Accent,
                                     weight = FontWeight.Medium,
@@ -213,7 +213,7 @@ fun SettingsScreen(
                 } else {
                     if (recentAttempts.isEmpty()) {
                         BodyText(
-                            "Chưa có lượt gọi AI nào được ghi nhận. Hãy thử gọi trợ lý gốc hoặc bấm nút AI.",
+                            "No AI launches recorded. Try invoking the original assistant or pressing the AI button.",
                             12.sp,
                             TextFaint,
                             Modifier.padding(vertical = 16.dp),
@@ -236,7 +236,7 @@ fun SettingsScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 BodyText(
-                                    if (expandAllLogs) "Thu gọn danh sách" else "Xem thêm (${attempts.size - 5} lượt)",
+                                    if (expandAllLogs) "Collapse list" else "Show more (${attempts.size - 5} attempts)",
                                     12.sp,
                                     Accent,
                                     weight = FontWeight.Medium,
@@ -250,7 +250,7 @@ fun SettingsScreen(
             Gap(8.dp)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlineCta(
-                    text = "Xuất chẩn đoán",
+                    text = "Export diagnostics",
                     icon = R.drawable.lc_file_down,
                     iconTint = Accent,
                     onClick = onExport,
@@ -259,7 +259,7 @@ fun SettingsScreen(
                     radius = 12.dp,
                 )
                 OutlineCta(
-                    text = "Xoá nhật ký",
+                    text = "Clear logs",
                     icon = R.drawable.lc_trash_2,
                     iconTint = TextDim,
                     onClick = { confirmClear = true },
@@ -270,12 +270,12 @@ fun SettingsScreen(
             }
 
             // 2. GIAO DIỆN & CÔNG CỤ HỆ THỐNG
-            SectionLabel("Giao diện hiển thị", Modifier.padding(top = 14.dp, bottom = 4.dp))
+            SectionLabel("Appearance", Modifier.padding(top = 14.dp, bottom = 4.dp))
             Segmented(
                 options = listOf(
-                    SegmentOption("Theo hệ thống"),
-                    SegmentOption("Sáng"),
-                    SegmentOption("Tối"),
+                    SegmentOption("System default"),
+                    SegmentOption("Light"),
+                    SegmentOption("Dark"),
                 ),
                 selected = when (settings.themeMode) {
                     ThemeMode.SYSTEM -> 0
@@ -292,12 +292,12 @@ fun SettingsScreen(
                 },
             )
 
-            SectionLabel("Công cụ chạy lệnh (Shell & Shizuku dự phòng)", Modifier.padding(top = 14.dp, bottom = 4.dp))
+            SectionLabel("Command engine (Shell & Shizuku fallback)", Modifier.padding(top = 14.dp, bottom = 4.dp))
             Segmented(
                 options = listOf(
-                    SegmentOption("Tự động (Cả 2)"),
+                    SegmentOption("Automatic (both)"),
                     SegmentOption("Shizuku"),
-                    SegmentOption("Engine nội bộ"),
+                    SegmentOption("Internal engine"),
                 ),
                 selected = when (settings.shellBackend) {
                     ShellBackend.AUTO -> 0
@@ -315,37 +315,37 @@ fun SettingsScreen(
             )
 
             // 3. BẢO TRÌ & KHÔI PHỤC
-            SectionLabel("Bảo trì & Khôi phục", Modifier.padding(top = 14.dp, bottom = 4.dp))
+            SectionLabel("Maintenance & recovery", Modifier.padding(top = 14.dp, bottom = 4.dp))
             Panel {
                 NavRow(
-                    title = "Bảng ${setup.steps.size} lệnh kích hoạt & ADB máy tính",
-                    subtitle = "Xem từng lệnh hệ thống hoặc lấy mã ADB",
-                    trailing = "mở",
+                    title = "${setup.steps.size} activation commands & PC ADB",
+                    subtitle = "View system commands or copy ADB code",
+                    trailing = "open",
                     onClick = onOpenSetup,
                 )
                 NavRow(
-                    title = "Danh sách quyền & Ảnh hướng dẫn",
-                    subtitle = "Đã bật ${permissions.coreGrantedCount}/${permissions.coreTotalCount} quyền bắt buộc · kèm ảnh chụp màn hình",
-                    trailing = "xem",
+                    title = "Permissions & illustrated guide",
+                    subtitle = "${permissions.coreGrantedCount}/${permissions.coreTotalCount} required permissions granted · illustrations included",
+                    trailing = "view",
                     onClick = onOpenPermissions,
                 )
                 NavRow(
-                    title = "Kiểm tra thay đổi ROM",
+                    title = "Check ROM changes",
                     subtitle = when {
-                        romChanged -> "ROM đã cập nhật · nên chạy lại kích hoạt"
-                        settings.lastRomCheckAt > 0 -> "Lần cuối ${Format.relative(settings.lastRomCheckAt, now)}"
-                        else -> "Kiểm tra cấu hình sau khi cập nhật ROM"
+                        romChanged -> "ROM updated · rerun activation"
+                        settings.lastRomCheckAt > 0 -> "Last checked ${Format.relative(settings.lastRomCheckAt, now)}"
+                        else -> "Check configuration after ROM update"
                     },
                     subColor = if (romChanged) Warn else TextFaint,
-                    trailing = "kiểm tra",
+                    trailing = "check",
                     onClick = onCheckRom,
                 )
                 NavRow(
-                    title = "Khôi phục mặc định ban đầu",
-                    subtitle = "Trả trợ lý về ${profile.assistantName} và tắt Script nền",
+                    title = "Restore original defaults",
+                    subtitle = "Restore ${profile.assistantName} and stop background script",
                     titleColor = DangerText,
                     subColor = DangerMuted,
-                    trailing = if (setup.restoring) null else "khôi phục",
+                    trailing = if (setup.restoring) null else "restore",
                     trailingColor = Danger,
                     chevronColor = DangerMuted,
                     loading = setup.restoring,
@@ -369,7 +369,7 @@ fun SettingsScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     LucideIcon(R.drawable.lc_git_branch, Accent, 15.dp)
                     BodyText(
-                        "AI Key Bridge · Bản build cộng đồng",
+                        "AI Key Bridge · Community build",
                         13.5.sp,
                         CommunityTitle,
                         Modifier
@@ -399,9 +399,9 @@ fun SettingsScreen(
 
     if (confirmClear) {
         ConfirmDialog(
-            title = "Xoá nhật ký?",
-            body = "Xoá $entryCount dòng log và $attemptCount lượt chạy đã lưu. Biểu đồ 7 ngày sẽ về trống.",
-            confirm = "Xoá",
+            title = "Clear logs?",
+            body = "Delete $entryCount log entries and $attemptCount saved attempts. The 7-day chart will be cleared.",
+            confirm = "Delete",
             onConfirm = {
                 confirmClear = false
                 onClear()
@@ -411,10 +411,10 @@ fun SettingsScreen(
     }
     if (confirmRestore) {
         ConfirmDialog(
-            title = "Khôi phục mặc định?",
-            body = "Chạy ${setup.restoreSteps.size} lệnh trả trợ lý mặc định, appops và locale về như cũ, rồi tắt Script nền. " +
-                "Sau đó bạn có thể chọn lại ${profile.assistantName} trong Cài đặt → Ứng dụng mặc định.",
-            confirm = "Khôi phục",
+            title = "Restore defaults?",
+            body = "Run ${setup.restoreSteps.size} commands to restore the default assistant, appops and locale, then stop the background script. " +
+                "You can then select ${profile.assistantName} in Settings → Default apps.",
+            confirm = "Restore",
             onConfirm = {
                 confirmRestore = false
                 onRestore()
@@ -431,7 +431,7 @@ private fun SystemWeekChart(summary: AttemptSummary) {
         Modifier
             .fillMaxWidth()
             .semantics {
-                contentDescription = summary.days.joinToString { "${it.label}: ${it.total} lượt" }
+                contentDescription = summary.days.joinToString { "${it.label}: ${it.total} runs" }
             },
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -524,7 +524,7 @@ private fun ConfirmDialog(
             TextButton(onClick = onConfirm) { BodyText(confirm, 14.sp, Danger, weight = FontWeight.SemiBold) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { BodyText("Huỷ", 14.sp, Muted) }
+            TextButton(onClick = onDismiss) { BodyText("Cancel", 14.sp, Muted) }
         },
     )
 }

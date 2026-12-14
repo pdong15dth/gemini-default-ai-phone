@@ -38,7 +38,7 @@ import com.aikeybridge.ui.theme.Muted
 import com.aikeybridge.ui.theme.TextDim
 import com.aikeybridge.ui.theme.TextFaint
 
-/** Gán phím / chạm mặt lưng / màn hình chính vào lối tắt "Gọi AI". */
+/** Gán phím / chạm mặt lưng / màn hình chính vào lối tắt "Launch AI". */
 @Composable
 fun ShortcutsScreen(
     config: ActiveConfig,
@@ -56,7 +56,7 @@ fun ShortcutsScreen(
 
     Column(modifier.fillMaxSize()) {
         SubHeader(onBack = onBack) {
-            if (onboarding) MonoText("BƯỚC 4 / 4", 10.sp, TextDim, letterSpacing = 1.2.sp)
+            if (onboarding) MonoText("STEP 4 / 4", 10.sp, TextDim, letterSpacing = 1.2.sp)
         }
         Column(
             Modifier
@@ -64,14 +64,14 @@ fun ShortcutsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(start = 24.dp, end = 24.dp, top = 14.dp, bottom = 16.dp),
         ) {
-            ScreenTitle("Gán phím & lối tắt", size = 26.sp)
+            ScreenTitle("Assign keys & shortcuts", size = 26.sp)
             Gap(10.dp)
             BodyText(
-                "Lối tắt “Gọi AI” mở thẳng $target. " +
+                "Launch AI opens $target directly. " +
                     if (accessibilityOn) {
-                        "Trợ năng đang bật nên app sẽ tự bấm Micro luôn."
+                        "Accessibility is enabled, so the app will tap the mic automatically."
                     } else {
-                        "Không có Trợ năng thì $target mở ra và bạn tự bấm Micro."
+                        "Without Accessibility, tap the mic yourself when $target opens."
                     },
                 13.5.sp,
                 Muted,
@@ -81,17 +81,17 @@ fun ShortcutsScreen(
             if (vivo) {
                 Gap(10.dp)
                 BodyText(
-                    "OriginOS sẽ hỏi “AI Key Bridge muốn mở ${config.target.displayName}” ở lần đầu — chọn Luôn mở, nếu không mỗi lần chuyển đều bị chặn.",
+                    "The first time OriginOS asks if AI Key Bridge can open ${config.target.displayName}, choose Always open to prevent future redirects from being blocked.",
                     11.5.sp,
                     com.aikeybridge.ui.theme.Warn,
                     lineHeight = 16.sp,
                 )
             }
-            SectionLabel("Lối tắt Gọi AI", Modifier.padding(top = 12.dp))
+            SectionLabel("Launch AI shortcut", Modifier.padding(top = 12.dp))
             Panel {
                 ToggleRow(
-                    title = "Hiện “Gọi AI” trong danh sách app",
-                    subtitle = "để ROM chọn được khi gán “mở ứng dụng”",
+                    title = "Show Launch AI in the app list",
+                    subtitle = "make selectable for the “Open app” action",
                     checked = aliasOn,
                     onCheckedChange = {
                         Intents.setLaunchAlias(context, it)
@@ -99,9 +99,9 @@ fun ShortcutsScreen(
                     },
                 )
                 NavRow(
-                    title = "Thử Gọi AI ngay",
-                    subtitle = "mở $target như khi bấm phím",
-                    trailing = "thử",
+                    title = "Test Launch AI now",
+                    subtitle = "open $target as if pressing the key",
+                    trailing = "test",
                     trailingColor = Accent,
                     onClick = {
                         context.startActivity(
@@ -110,9 +110,9 @@ fun ShortcutsScreen(
                     },
                 )
                 NavRow(
-                    title = "Thử Circle to Search (Google)",
-                    subtitle = "khoanh tròn tìm kiếm & dịch màn hình ngay",
-                    trailing = "thử",
+                    title = "Test Circle to Search (Google)",
+                    subtitle = "circle to search and translate on screen",
+                    trailing = "test",
                     trailingColor = Accent,
                     onClick = {
                         context.startActivity(
@@ -125,33 +125,33 @@ fun ShortcutsScreen(
                 )
             }
 
-            SectionLabel(if (vivo) "Gán trên Vivo / iQOO" else "Gán trên máy của bạn", Modifier.padding(top = 12.dp))
+            SectionLabel(if (vivo) "Assign on Vivo / iQOO" else "Assign on your device", Modifier.padding(top = 12.dp))
             Panel {
                 if (vivo) {
                     NavRow(
-                        title = "Chạm mặt lưng",
-                        subtitle = "Cài đặt → tìm “Chạm mặt lưng” → Mở ứng dụng → Gọi AI",
-                        trailing = "mở",
+                        title = "Back tap",
+                        subtitle = "Settings → search “Back tap” → Open app → Launch AI",
+                        trailing = "open",
                         onClick = { Intents.openBackTap(context) },
                     )
                     NavRow(
-                        title = "Khởi chạy nhanh",
-                        subtitle = "giữ Giảm âm lượng khi tắt màn hình → Gọi AI",
-                        trailing = "mở",
+                        title = "Quick launch",
+                        subtitle = "hold Volume Down with screen off → Launch AI",
+                        trailing = "open",
                         onClick = { Intents.openQuickLaunch(context) },
                     )
                     NavRow(
-                        title = "Nút thông minh",
-                        subtitle = "nhấn giữ → Trợ lý giọng nói (dùng trợ lý mặc định)",
-                        trailing = "mở",
+                        title = "Smart button",
+                        subtitle = "press and hold → Voice assistant (uses default assistant)",
+                        trailing = "open",
                         onClick = { Intents.openSmartKey(context) },
                         divider = false,
                     )
                 } else {
                     NavRow(
-                        title = "Cài đặt phím tắt của ROM",
-                        subtitle = "tìm “phím tắt”, “cử chỉ” hoặc “chạm mặt lưng” → Gọi AI",
-                        trailing = "mở",
+                        title = "System shortcut settings",
+                        subtitle = "search for “shortcuts”, “gestures” or “back tap” → Launch AI",
+                        trailing = "open",
                         onClick = { Intents.openSmartKey(context) },
                         divider = false,
                     )
@@ -159,7 +159,7 @@ fun ShortcutsScreen(
             }
             Gap(12.dp)
             BodyText(
-                "Màn hình chính: nhấn giữ icon AI Key Bridge → kéo lối tắt “Gọi AI” hoặc “Circle to Search” ra ngoài.",
+                "Home screen: Hold the AI Key Bridge icon and drag out “Launch AI” or “Circle to Search”.",
                 11.sp,
                 TextFaint,
                 Modifier.padding(horizontal = 2.dp),
@@ -168,8 +168,8 @@ fun ShortcutsScreen(
             if (usageMode == UsageMode.ONE_TIME) {
                 Gap(8.dp)
                 BodyText(
-                    "Chế độ một lần không thay được ${config.profile.wakePhrase?.let { "“$it”" } ?: config.profile.assistantName}. " +
-                        "Muốn thay giọng nói, chuyển sang Đầy đủ trong Chế độ.",
+                    "One-time setup cannot replace ${config.profile.wakePhrase?.let { "“$it”" } ?: config.profile.assistantName}. " +
+                        "To redirect voice commands, switch to Full under Modes.",
                     11.sp,
                     TextFaint,
                     Modifier.padding(horizontal = 2.dp),
@@ -184,14 +184,14 @@ fun ShortcutsScreen(
         ) {
             if (onboarding) {
                 PrimaryCta(
-                    text = "Xong · vào app",
+                    text = "Done · enter app",
                     onClick = onFinish,
                     modifier = Modifier.fillMaxWidth(),
                     leadingIcon = R.drawable.lc_check,
                 )
             } else {
                 OutlineCta(
-                    text = "Xong",
+                    text = "Done",
                     onClick = onFinish,
                     modifier = Modifier.fillMaxWidth(),
                 )

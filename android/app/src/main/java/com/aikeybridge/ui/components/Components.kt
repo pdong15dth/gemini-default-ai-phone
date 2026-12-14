@@ -398,9 +398,9 @@ fun Stepper(
             .border(1.dp, Hairline, RoundedCornerShape(10.dp)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        StepperButton(R.drawable.lc_minus, "Giảm $label", minusEnabled, onMinus)
+        StepperButton(R.drawable.lc_minus, "Decrease $label", minusEnabled, onMinus)
         MonoText(value, 10.5.sp, TextMain, Modifier.padding(horizontal = 2.dp))
-        StepperButton(R.drawable.lc_plus, "Tăng $label", plusEnabled, onPlus)
+        StepperButton(R.drawable.lc_plus, "Increase $label", plusEnabled, onPlus)
     }
 }
 
@@ -567,7 +567,7 @@ fun SubHeader(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBack != null) {
-            CircleButton(R.drawable.lc_chevron_left, "Quay lại", onBack, tint = TextMain, iconSize = 16.dp)
+            CircleButton(R.drawable.lc_chevron_left, "Back", onBack, tint = TextMain, iconSize = 16.dp)
         } else {
             Spacer(Modifier.height(48.dp))
         }
@@ -592,9 +592,9 @@ fun ScreenTitle(text: String, size: TextUnit = 30.sp, modifier: Modifier = Modif
 data class NavTab(val label: String, @DrawableRes val icon: Int)
 
 val BridgeTabs = listOf(
-    NavTab("Trang chủ", R.drawable.lc_layout_dashboard),
-    NavTab("Tùy chỉnh AI", R.drawable.lc_sliders_horizontal),
-    NavTab("Hệ thống", R.drawable.lc_settings),
+    NavTab("Home", R.drawable.lc_layout_dashboard),
+    NavTab("Customize AI", R.drawable.lc_sliders_horizontal),
+    NavTab("System", R.drawable.lc_settings),
 )
 
 @Composable

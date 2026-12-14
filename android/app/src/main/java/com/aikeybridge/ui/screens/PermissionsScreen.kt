@@ -140,32 +140,32 @@ internal fun rememberPermissionGuideItems(
         listOf(
             PermissionGuideItem(
                 id = "google_perms",
-                section = "1. Quyền bắt buộc (Kiểm tra tự động)",
-                title = "Quyền của Google",
+                section = "1. Required permissions (automatic check)",
+                title = "Google permissions",
                 subtitle = if (permissions.googleVivoGranted) {
-                    "Đã bật đủ: Tự khởi động · Cửa sổ nổi · Màn hình khóa"
+                    "Enabled: Auto-start · Floating windows · Lock screen"
                 } else {
-                    gDetail.missingGoogleSummary() ?: "Cần bật: Tự khởi động, Cửa sổ nổi, Màn hình khóa"
+                    gDetail.missingGoogleSummary() ?: "Enable Auto-start, Floating windows and Lock screen"
                 },
                 granted = permissions.googleVivoGranted && permissions.googleInstalled,
                 required = true,
-                pathSummary = "Cài đặt → Ứng dụng → Google → Quyền → Tất cả quyền (tự cuộn tới mục cần bật)",
+                pathSummary = "Settings → Apps → Google → Permissions → All permissions (auto-scrolls to the setting)",
                 steps = listOf(
-                    "Bấm nút “Mở quyền của Google” — máy sẽ tự cuộn xuống cuối trang và nháy sáng đúng công tắc đang tắt.",
-                    "Bật đủ “Tự động khởi động”, “Cửa sổ nổi” và “Hiển thị trên màn hình khóa”.",
+                    "Tap “Open Google permissions”. The phone scrolls down and highlights the disabled switch.",
+                    "Enable “Auto-start”, “Floating windows” and “Show on lock screen”.",
                 ),
                 images = listOf(
                     GuideImage(
                         resId = R.drawable.guide_vivo_perm_google,
-                        label = "Quyền của Google",
+                        label = "Google permissions",
                         spotlights = listOf(
-                            SpotlightRect(65, 505, 1195, 735),
-                            SpotlightRect(65, 785, 1195, 938),
-                            SpotlightRect(65, 1160, 1195, 1315),
+                            SpotlightRect(65, 595, 1195, 850),
+                            SpotlightRect(65, 875, 1195, 1130),
+                            SpotlightRect(65, 1155, 1195, 1410),
                         ),
                     ),
                 ),
-                openButtonLabel = "Mở quyền của Google",
+                openButtonLabel = "Open Google permissions",
                 onOpenSettings = {
                     Intents.openAppPermissions(
                         context,
@@ -176,33 +176,36 @@ internal fun rememberPermissionGuideItems(
             ),
             PermissionGuideItem(
                 id = "gemini_perms",
-                section = "1. Quyền bắt buộc (Kiểm tra tự động)",
-                title = "Quyền của Gemini",
+                section = "1. Required permissions (automatic check)",
+                title = "Gemini permissions",
                 subtitle = if (!permissions.targetInstalled) {
-                    "Chưa cài ứng dụng Gemini"
+                    "Gemini is not installed"
                 } else if (permissions.geminiVivoGranted) {
-                    "Đã bật đủ 5 quyền Quản lý thiết bị"
+                    "All 5 device management permissions enabled"
                 } else {
-                    bDetail.missingGeminiSummary() ?: "Cần bật đủ 5 quyền Quản lý thiết bị"
+                    bDetail.missingGeminiSummary() ?: "Enable all 5 device management permissions"
                 },
                 granted = permissions.geminiVivoGranted && permissions.targetInstalled,
                 required = true,
-                pathSummary = "Cài đặt → Ứng dụng → Gemini → Quyền → Tất cả quyền (tự cuộn tới mục cần bật)",
+                pathSummary = "Settings → Apps → Gemini → Permissions → All permissions (auto-scrolls to the setting)",
                 steps = listOf(
-                    "Bấm nút “Mở quyền của Gemini” — máy sẽ tự cuộn thẳng xuống 5 quyền Quản lý thiết bị ở cuối trang.",
-                    "Bật đủ 5 quyền: Tự động khởi động, Khởi động liên kết, Cửa sổ nổi, Hiển thị trên màn hình khóa, Cửa sổ bật lên dưới nền.",
+                    "Tap “Open Gemini permissions” to scroll to the five device management permissions at the bottom.",
+                    "Enable Auto-start, Linked startup, Floating windows, Show on lock screen and Background pop-ups.",
                 ),
                 images = listOf(
                     GuideImage(
                         resId = R.drawable.guide_vivo_perm_gemini,
-                        label = "5 quyền của Gemini",
+                        label = "5 Gemini permissions",
                         spotlights = listOf(
-                            SpotlightRect(65, 500, 1195, 1110),
-                            SpotlightRect(65, 1315, 1195, 1645),
+                            SpotlightRect(65, 595, 1195, 850),
+                            SpotlightRect(65, 875, 1195, 1130),
+                            SpotlightRect(65, 1155, 1195, 1410),
+                            SpotlightRect(65, 1435, 1195, 1690),
+                            SpotlightRect(65, 1715, 1195, 1970),
                         ),
                     ),
                 ),
-                openButtonLabel = if (permissions.targetInstalled) "Mở quyền của Gemini" else "Cài đặt Gemini",
+                openButtonLabel = if (permissions.targetInstalled) "Open Gemini permissions" else "Install Gemini",
                 onOpenSettings = {
                     if (permissions.targetInstalled) {
                         Intents.openAppPermissions(
@@ -217,44 +220,44 @@ internal fun rememberPermissionGuideItems(
             ),
             PermissionGuideItem(
                 id = "battery_bg",
-                section = "1. Quyền bắt buộc (Kiểm tra tự động)",
-                title = "Pin dưới nền (Google & Gemini)",
+                section = "1. Required permissions (automatic check)",
+                title = "Background battery use (Google & Gemini)",
                 subtitle = when {
-                    permissions.bothBatteryUnrestricted -> "Đã bật Cho phép sử dụng pin ngầm cho cả hai"
+                    permissions.bothBatteryUnrestricted -> "Background battery use allowed for both"
                     !permissions.googleBatteryUnrestricted && !permissions.geminiBatteryUnrestricted ->
-                        "Đang tắt: Bấm Bật ↗ để mở thẳng trang Pin của Google rồi Gemini"
+                        "Off: Tap Enable ↗ to open battery settings for Google, then Gemini"
                     !permissions.googleBatteryUnrestricted ->
-                        "Đang tắt: Google chưa chọn Cho phép sử dụng pin ngầm"
+                        "Off: Google lacks background battery access"
                     else ->
-                        "Đang tắt: Gemini chưa chọn Cho phép sử dụng pin ngầm"
+                        "Off: Gemini lacks background battery access"
                 },
                 granted = permissions.bothBatteryUnrestricted,
                 required = true,
-                pathSummary = "Chi tiết mức sử dụng pin của ứng dụng → Kiểm soát pin dưới nền",
+                pathSummary = "App battery usage details → Background power management",
                 steps = listOf(
-                    "Bấm nút bên dưới để mở thẳng trang Pin của ứng dụng đang thiếu (Google hoặc Gemini) — máy sẽ tự cuộn xuống và nháy sáng mục “Kiểm soát pin dưới nền”.",
-                    "Chạm mục “Kiểm soát pin dưới nền” → chọn dòng thứ 2 “Cho phép sử dụng pin ngầm” (được nháy sáng tự động).",
+                    "Tap below to open battery settings for the affected app (Google or Gemini). The phone scrolls to and highlights “Background power management”.",
+                    "Tap “Background power management” → select the highlighted second option, “Allow background battery use”.",
                 ),
                 images = listOf(
                     GuideImage(
                         resId = R.drawable.guide_battery_usage,
-                        label = "1. Kiểm soát pin nền",
+                        label = "1. Background power management",
                         spotlights = listOf(
-                            SpotlightRect(65, 2015, 1195, 2245),
+                            SpotlightRect(65, 595, 1195, 850),
                         ),
                     ),
                     GuideImage(
                         resId = R.drawable.guide_battery_detail,
-                        label = "2. Cho phép pin ngầm",
+                        label = "2. Allow background battery use",
                         spotlights = listOf(
-                            SpotlightRect(65, 1170, 1195, 1420),
+                            SpotlightRect(65, 595, 1195, 850),
                         ),
                     ),
                 ),
                 openButtonLabel = when {
-                    !permissions.googleBatteryUnrestricted -> "Mở Pin dưới nền của Google"
-                    !permissions.geminiBatteryUnrestricted -> "Mở Pin dưới nền của Gemini"
-                    else -> "Mở Kiểm soát pin dưới nền"
+                    !permissions.googleBatteryUnrestricted -> "Open Google battery settings"
+                    !permissions.geminiBatteryUnrestricted -> "Open Gemini battery settings"
+                    else -> "Open background power management"
                 },
                 onOpenSettings = {
                     val targetPkg = when {
@@ -267,34 +270,34 @@ internal fun rememberPermissionGuideItems(
             ),
             PermissionGuideItem(
                 id = "default_assistant",
-                section = "1. Quyền bắt buộc (Kiểm tra tự động)",
-                title = "Trợ lý kỹ thuật số mặc định",
+                section = "1. Required permissions (automatic check)",
+                title = "Default digital assistant",
                 subtitle = when {
                     permissions.assistantDefault && permissions.screenContextEnabled ->
-                        "Đã chọn Google & bật Dùng dữ liệu của màn hình"
+                        "Google selected and screen data enabled"
                     !permissions.assistantDefault ->
-                        "Đang thiếu: Chưa chọn Google làm trợ lý mặc định"
+                        "Missing: Google is not the default assistant"
                     else ->
-                        "Đang tắt: Công tắc “Dùng dữ liệu của màn hình và ứng dụng”"
+                        "Off: “Use screen and app data”"
                 },
                 granted = permissions.assistantDefault && permissions.screenContextEnabled,
                 required = true,
-                pathSummary = "Cài đặt → Ứng dụng → Ứng dụng mặc định → Trợ lý kỹ thuật số",
+                pathSummary = "Settings → Apps → Default apps → Digital assistant",
                 steps = listOf(
-                    "Bấm “Mở cài đặt Trợ lý mặc định” bên dưới — máy sẽ tự động nháy sáng mục cần bật.",
-                    "Chọn “Google” làm trợ lý mặc định, và bật công tắc “Dùng dữ liệu của màn hình và ứng dụng” ở ngay bên dưới.",
+                    "Tap “Open default assistant settings” below to highlight the required setting.",
+                    "Select Google as the default assistant and enable “Use screen and app data” directly below.",
                 ),
                 images = listOf(
                     GuideImage(
                         resId = R.drawable.guide_default_assistant,
-                        label = "Trợ lý số mặc định",
+                        label = "Default assistant app",
                         spotlights = listOf(
-                            SpotlightRect(70, 950, 1190, 1140),
-                            SpotlightRect(65, 1400, 1195, 1795),
+                            SpotlightRect(65, 595, 1195, 850),
+                            SpotlightRect(65, 875, 1195, 1130),
                         ),
                     ),
                 ),
-                openButtonLabel = "Mở cài đặt Trợ lý mặc định",
+                openButtonLabel = "Open default assistant settings",
                 onOpenSettings = {
                     Intents.openAssistantSettings(
                         context = context,
@@ -304,116 +307,121 @@ internal fun rememberPermissionGuideItems(
             ),
             PermissionGuideItem(
                 id = "gemini_lockscreen",
-                section = "2. Cài đặt trong Gemini & Phím gọi nhanh",
-                title = "Gemini trên màn hình khóa",
-                subtitle = "App Gemini → Avatar → Cài đặt → Điều khiển thiết bị",
+                section = "2. Gemini settings & quick launch keys",
+                title = "Gemini on lock screen",
+                subtitle = "Gemini → Profile picture → Settings → Device control",
                 granted = true,
                 required = false,
-                pathSummary = "App Gemini → Avatar góc phải → Cài đặt → Điều khiển thiết bị → Gemini trên màn hình khoá",
+                pathSummary = "Gemini → Profile picture (top right) → Settings → Device control → Gemini on lock screen",
                 steps = listOf(
-                    "Mở ứng dụng Gemini → chạm vào ảnh đại diện (Avatar) ở góc trên bên phải → chọn “Cài đặt”.",
-                    "Chọn “Điều khiển thiết bị” → “Gemini trên màn hình khoá” → bật “Dùng Gemini mà không cần mở khoá?”.",
+                    "Open Gemini, tap your profile picture at the top right and select Settings.",
+                    "Select Device control → Gemini on lock screen → enable “Use Gemini without unlocking”.",
                 ),
                 images = listOf(
                     GuideImage(
                         resId = R.drawable.guide_gemini_device_control,
-                        label = "Bước 1: Điều khiển thiết bị",
+                        label = "Step 1: Device control",
                         spotlights = listOf(
-                            SpotlightRect(65, 735, 1195, 1065),
+                            SpotlightRect(65, 595, 1195, 850),
+                            SpotlightRect(65, 875, 1195, 1130),
                         ),
                     ),
                     GuideImage(
                         resId = R.drawable.guide_gemini_lockscreen,
-                        label = "Bước 2: Bật trên màn khóa",
+                        label = "Step 2: Enable on lock screen",
                         spotlights = listOf(
-                            SpotlightRect(50, 730, 1210, 1035),
+                            SpotlightRect(65, 595, 1195, 850),
                         ),
                     ),
                 ),
-                openButtonLabel = "Mở ứng dụng Gemini",
+                openButtonLabel = "Open Gemini",
                 onOpenSettings = { Intents.openGemini(context) },
             ),
             PermissionGuideItem(
                 id = "voice_wakeup",
-                section = "2. Cài đặt trong Gemini & Phím gọi nhanh",
-                title = "Đánh thức giọng nói (“$wakePhrase”)",
-                subtitle = "Ghi mẫu giọng nói để gọi Gemini rảnh tay",
+                section = "2. Gemini settings & quick launch keys",
+                title = "Voice wake-up (“$wakePhrase”)",
+                subtitle = "Record your voice to invoke Gemini hands-free",
                 granted = true,
                 required = false,
-                pathSummary = "Cài đặt → BlueAI → Trợ lý ảo BlueLM → Đánh thức bằng giọng nói",
+                pathSummary = "Settings → BlueAI → BlueLM assistant → Voice wake-up",
                 steps = listOf(
-                    "Bấm “Mở Đánh thức bằng giọng nói” bên dưới.",
-                    "Bật công tắc và đọc mẫu khẩu lệnh “$wakePhrase” 4–5 lần.",
+                    "Tap “Open voice wake-up” below.",
+                    "Enable the switch and repeat “$wakePhrase” 4–5 times.",
                 ),
                 images = listOf(
                     GuideImage(
                         resId = R.drawable.guide_voice_wakeup,
-                        label = "Đánh thức bằng giọng nói",
+                        label = "Voice wake-up",
                         spotlights = listOf(
-                            SpotlightRect(65, 1655, 1195, 2175),
+                            SpotlightRect(65, 595, 1195, 850),
+                            SpotlightRect(65, 875, 1195, 1130),
                         ),
                     ),
                 ),
-                openButtonLabel = "Mở Đánh thức bằng giọng nói",
+                openButtonLabel = "Open voice wake-up",
                 onOpenSettings = { Intents.openVoiceWakeSettings(context) },
             ),
             PermissionGuideItem(
                 id = "smart_key",
-                section = "2. Cài đặt trong Gemini & Phím gọi nhanh",
-                title = "Nút thông minh / Phím cạnh AI",
-                subtitle = "Gán Nhấn và giữ → Trợ lý giọng nói",
+                section = "2. Gemini settings & quick launch keys",
+                title = "Smart button / AI side key",
+                subtitle = "Assign Press and hold → Voice assistant",
                 granted = true,
                 required = false,
-                pathSummary = "Cài đặt → Lối tắt và trợ năng → Nút thông minh",
+                pathSummary = "Settings → Shortcuts & accessibility → Smart button",
                 steps = listOf(
-                    "Bấm “Mở cài đặt Nút thông minh” bên dưới.",
-                    "Ở mục “Chức năng sẽ bật khi nhấn và giữ nút Thông minh”, chọn “Trợ lý giọng nói”.",
+                    "Tap “Open smart button settings” below.",
+                    "Under “Press and hold the smart button”, select “Voice assistant”.",
                 ),
                 images = listOf(
                     GuideImage(
                         resId = R.drawable.guide_smart_key,
-                        label = "Nút thông minh",
+                        label = "Smart button",
                         spotlights = listOf(
-                            SpotlightRect(50, 2315, 1210, 2565),
+                            SpotlightRect(65, 595, 1195, 850),
+                            SpotlightRect(65, 875, 1195, 1130),
                         ),
                     ),
                 ),
-                openButtonLabel = "Mở cài đặt Nút thông minh",
+                openButtonLabel = "Open smart button settings",
                 onOpenSettings = { Intents.openSmartKey(context) },
             ),
             PermissionGuideItem(
                 id = "shizuku",
-                section = "3. Công cụ kích hoạt & Bảo mật ngân hàng",
-                title = "Engine nội bộ (Gỡ lỗi không dây 6 số)",
+                section = "3. Setup tools & banking security",
+                title = "Internal engine (6-digit wireless debugging)",
                 subtitle = when {
                     permissions.engineDaemonRunning && !permissions.devOptionsEnabled && !permissions.adbEnabled ->
-                        "Engine đang chạy ngầm · đã tắt Gỡ lỗi ✓"
+                        "Engine running in background · debugging off ✓"
                     permissions.engineDaemonRunning ->
-                        "Engine nội bộ đã kết nối trong RAM (UID 2000) ✓"
+                        "Internal engine connected in memory (UID 2000) ✓"
                     permissions.adbWifiEnabled && permissions.wirelessAdbPaired ->
-                        "Đã ghép nối trước đó — chạm để kết nối lại"
-                    else -> "Kết nối trực tiếp qua Gỡ lỗi không dây 6 số (không cần app ngoài)"
+                        "Previously paired · tap to reconnect"
+                    else -> "Connect directly with a 6-digit wireless debugging code (no external app)"
                 },
                 granted = permissions.engineDaemonRunning,
                 required = false,
-                pathSummary = "Gỡ lỗi không dây → Ghép nối 6 số trực tiếp trên thông báo của AI Key Bridge",
+                pathSummary = "Wireless debugging → Enter 6 digits in the AI Key Bridge notification",
                 steps = listOf(
-                    "Bấm nút bên dưới để bật thông báo nhập mã 6 số và mở thẳng trang Tùy chọn nhà phát triển → Gỡ lỗi không dây.",
-                    "Bật Gỡ lỗi không dây → chạm “Ghép nối thiết bị bằng mã ghép nối” → nhập 6 số vào thanh thông báo của AI Key Bridge.",
+                    "Tap below to show the code entry notification and open Developer options → Wireless debugging.",
+                    "Enable Wireless debugging → tap “Pair device with pairing code” → enter 6 digits in the AI Key Bridge notification.",
                 ),
                 images = listOf(
                     GuideImage(
                         resId = R.drawable.guide_shizuku,
-                        label = "Engine Gỡ lỗi không dây",
+                        label = "Wireless debugging engine",
                         spotlights = listOf(
-                            SpotlightRect(85, 2440, 585, 2790),
+                            SpotlightRect(65, 595, 1195, 850),
+                            SpotlightRect(65, 875, 1195, 1130),
+                            SpotlightRect(65, 1155, 1195, 1410),
                         ),
                     ),
                 ),
                 openButtonLabel = when {
-                    permissions.engineDaemonRunning -> "Kiểm tra kết nối Engine"
-                    permissions.adbWifiEnabled && permissions.wirelessAdbPaired -> "Kết nối lại Engine"
-                    else -> "Ghép nối Gỡ lỗi không dây (6 số)"
+                    permissions.engineDaemonRunning -> "Check engine connection"
+                    permissions.adbWifiEnabled && permissions.wirelessAdbPaired -> "Reconnect engine"
+                    else -> "Pair wireless debugging (6 digits)"
                 },
                 onOpenSettings = {
                     if (permissions.engineDaemonRunning || (permissions.adbWifiEnabled && permissions.wirelessAdbPaired)) {
@@ -425,75 +433,77 @@ internal fun rememberPermissionGuideItems(
             ),
             PermissionGuideItem(
                 id = "shizuku_app",
-                section = "3. Công cụ kích hoạt & Bảo mật ngân hàng",
-                title = "Shizuku (App ngoài · Dự phòng ổn định)",
+                section = "3. Setup tools & banking security",
+                title = "Shizuku (external backup)",
                 subtitle = when {
                     permissions.shizukuPermissionGranted ->
-                        "Đã cấp quyền Shizuku ✓ · tự động dự phòng nếu Engine nội bộ gặp lỗi"
+                        "Shizuku authorized ✓ · automatic backup if the internal engine fails"
                     permissions.shizukuBinderAlive ->
-                        "Shizuku đang chạy — chạm để cấp quyền ngay"
+                        "Shizuku running · tap to authorize"
                     permissions.shizukuAppInstalled ->
-                        "Đã cài Shizuku — mở app bấm Start nếu muốn dùng Shizuku dự phòng"
+                        "Shizuku installed · open it and tap Start to enable backup"
                     else ->
-                        "Công cụ dự phòng ổn định khi Engine nội bộ lỗi — chạm để tải / mở Shizuku"
+                        "Backup if the internal engine fails · tap to download or open Shizuku"
                 },
                 granted = permissions.shizukuPermissionGranted,
                 required = false,
-                pathSummary = "Ứng dụng Shizuku → Ghép nối Gỡ lỗi không dây → Bắt đầu (Start)",
+                pathSummary = "Shizuku → Pair wireless debugging → Start",
                 steps = listOf(
-                    "Nếu Engine nội bộ gặp lỗi trên bản ROM của bạn, hãy mở ứng dụng Shizuku → làm theo hướng dẫn Ghép nối và bấm “Bắt đầu (Start)”.",
-                    "Quay lại AI Key Bridge và bấm “Cấp quyền Shizuku” — app sẽ tự động dùng Shizuku hoặc dự phòng qua lại giữa cả hai.",
+                    "If the internal engine fails on your ROM, open Shizuku, follow the pairing instructions and tap Start.",
+                    "Return to AI Key Bridge and tap “Authorize Shizuku”. The app can switch automatically between the two tools.",
                 ),
                 images = listOf(
                     GuideImage(
-                        resId = R.drawable.guide_shizuku,
-                        label = "Ứng dụng Shizuku (Dự phòng)",
+                        resId = R.drawable.guide_backup,
+                        label = "Shizuku app (backup)",
                         spotlights = listOf(
-                            SpotlightRect(85, 2440, 585, 2790),
+                            SpotlightRect(65, 595, 1195, 850),
+                            SpotlightRect(65, 875, 1195, 1130),
+                            SpotlightRect(65, 1155, 1195, 1410),
                         ),
                     ),
                 ),
                 openButtonLabel = when {
-                    permissions.shizukuPermissionGranted -> "Kiểm tra Shizuku"
-                    permissions.shizukuBinderAlive -> "Cấp quyền Shizuku ngay"
-                    permissions.shizukuAppInstalled -> "Mở ứng dụng Shizuku"
-                    else -> "Tải / Mở ứng dụng Shizuku"
+                    permissions.shizukuPermissionGranted -> "Check Shizuku"
+                    permissions.shizukuBinderAlive -> "Authorize Shizuku now"
+                    permissions.shizukuAppInstalled -> "Open Shizuku"
+                    else -> "Download / open Shizuku"
                 },
                 onOpenSettings = onConnectShizuku,
             ),
             PermissionGuideItem(
                 id = "dev_options",
-                section = "3. Công cụ kích hoạt & Bảo mật ngân hàng",
-                title = "Tắt Tùy chọn nhà phát triển",
+                section = "3. Setup tools & banking security",
+                title = "Disable Developer options",
                 subtitle = when {
                     !permissions.devOptionsEnabled && !permissions.adbEnabled ->
-                        "Đã tắt — dùng app ngân hàng & VNeID bình thường ✓"
+                        "Off · Ready for banking apps & VNeID ✓"
                     permissions.shizukuGranted ->
-                        "Đang bật — bấm để Engine tự tắt ngay (Script vẫn chạy)"
+                        "On · tap to disable via engine (script keeps running)"
                     else ->
-                        "Đang bật — tắt sau khi đã bật Script nền để dùng ngân hàng"
+                        "On · disable after starting the background script for banking apps"
                 },
                 granted = !permissions.devOptionsEnabled && !permissions.adbEnabled,
                 required = false,
-                pathSummary = "Tự động tắt bằng Engine nội bộ hoặc Cài đặt → Tùy chọn nhà phát triển",
+                pathSummary = "Disable via the internal engine or Settings → Developer options",
                 steps = listOf(
-                    "Nếu Engine nội bộ đang chạy, chỉ cần bấm nút bên dưới — app sẽ tự động tắt Gỡ lỗi USB và Tùy chọn nhà phát triển ngay lập tức.",
-                    "Hoặc mở Tùy chọn nhà phát triển và gạt TẮT công tắc tổng ở đầu trang để dùng mọi app ngân hàng & VNeID.",
+                    "If the internal engine is running, tap below to disable USB debugging and Developer options immediately.",
+                    "Alternatively, open Developer options and turn off the main switch at the top for banking apps and VNeID.",
                 ),
                 images = listOf(
                     GuideImage(
                         resId = R.drawable.guide_dev_options,
-                        label = "Tắt Tùy chọn nhà phát triển",
+                        label = "Disable Developer options",
                         spotlights = listOf(
-                            SpotlightRect(65, 375, 1195, 590),
+                            SpotlightRect(65, 595, 1195, 850),
                         ),
                         warmGlow = true,
                     ),
                 ),
                 openButtonLabel = if (permissions.shizukuGranted && (permissions.devOptionsEnabled || permissions.adbEnabled)) {
-                    "Tắt Tùy chọn nhà phát triển ngay"
+                    "Disable Developer options now"
                 } else {
-                    "Mở Tùy chọn nhà phát triển"
+                    "Open Developer options"
                 },
                 onOpenSettings = {
                     if (permissions.shizukuGranted && (permissions.devOptionsEnabled || permissions.adbEnabled)) {
@@ -541,7 +551,7 @@ fun PermissionsScreen(
     Column(modifier.fillMaxSize()) {
         SubHeader(onBack = onBack) {
             MonoText(
-                "$requiredGranted / $requiredTotal ĐÃ BẬT",
+                "$requiredGranted / $requiredTotal ENABLED",
                 10.sp,
                 if (missingRequired.isEmpty()) Accent else Warn,
                 letterSpacing = 1.sp,
@@ -554,7 +564,7 @@ fun PermissionsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(start = 24.dp, end = 24.dp, top = 8.dp),
         ) {
-            ScreenTitle("Quyền & Cài đặt", size = 25.sp)
+            ScreenTitle("Permissions & settings", size = 25.sp)
             Gap(8.dp)
 
             // Hộp tóm tắt trạng thái cực kỳ gọn gàng
@@ -588,9 +598,9 @@ fun PermissionsScreen(
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     BodyText(
                         if (missingRequired.isEmpty()) {
-                            "Đã bật đủ $requiredTotal/$requiredTotal nhóm quyền bắt buộc!"
+                            "All $requiredTotal/$requiredTotal required permission groups enabled!"
                         } else {
-                            "Còn ${missingRequired.size} mục màu cam cần bật"
+                            "Enable the remaining ${missingRequired.size} orange items"
                         },
                         13.5.sp,
                         if (missingRequired.isEmpty()) CommunityTitle else TextMain,
@@ -598,9 +608,9 @@ fun PermissionsScreen(
                     )
                     BodyText(
                         if (missingRequired.isEmpty()) {
-                            "Bấm “Ảnh” để xem hình chụp hướng dẫn, hoặc bấm “Mở ↗” để vào thẳng cài đặt."
+                            "Tap “Image” for an illustration or “Open ↗” to go to settings."
                         } else {
-                            "Bấm nút “Bật ↗” ở dòng màu cam để nhảy thẳng tới cài đặt đó, hoặc bấm “Ảnh” để xem hình."
+                            "Tap “Enable ↗” on an orange row to open its settings or “Image” for an illustration."
                         },
                         11.5.sp,
                         if (missingRequired.isEmpty()) TextDim else Warn,
@@ -638,9 +648,9 @@ fun PermissionsScreen(
             val nextMissing = missingRequired.firstOrNull()
             PrimaryCta(
                 text = when {
-                    nextMissing != null -> "Bật ngay: ${nextMissing.title}"
-                    onboarding -> "Tiếp tục"
-                    else -> "Hoàn tất"
+                    nextMissing != null -> "Enable now: ${nextMissing.title}"
+                    onboarding -> "Continue"
+                    else -> "Done"
                 },
                 onClick = {
                     if (nextMissing != null) {
@@ -654,7 +664,7 @@ fun PermissionsScreen(
             )
             if (onboarding) {
                 BodyText(
-                    if (nextMissing != null) "Bỏ qua, sang bước tiếp theo →" else "Để sau, vào thẳng app",
+                    if (nextMissing != null) "Skip to next step →" else "Later · enter app",
                     12.5.sp,
                     TextDim,
                     Modifier
@@ -761,7 +771,7 @@ internal fun CleanPermRow(
 
         // Nút mở Ảnh hướng dẫn
         MonoText(
-            "Ảnh",
+            "Image",
             9.5.sp,
             TextBody,
             Modifier
@@ -774,7 +784,7 @@ internal fun CleanPermRow(
 
         // Nút mở thẳng Cài đặt
         MonoText(
-            if (missing) "Bật ↗" else "Mở ↗",
+            if (missing) "Enable ↗" else "Open ↗",
             9.5.sp,
             if (missing) Ink else Accent,
             Modifier
@@ -851,7 +861,7 @@ internal fun PermissionGuideDialog(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             MonoText(
-                                "MỤC ${stepIndex + 1} / $totalSteps",
+                                "ITEM ${stepIndex + 1} / $totalSteps",
                                 10.sp,
                                 Accent,
                                 Modifier
@@ -862,7 +872,7 @@ internal fun PermissionGuideDialog(
                             )
                             if (item.required) {
                                 MonoText(
-                                    if (item.granted) "ĐÃ BẬT ✓" else "ĐANG THIẾU",
+                                    if (item.granted) "ENABLED ✓" else "MISSING",
                                     9.5.sp,
                                     if (item.granted) Accent else Warn,
                                 )
@@ -876,7 +886,7 @@ internal fun PermissionGuideDialog(
                                 .clickable(role = Role.Button, onClick = onDismiss),
                             contentAlignment = Alignment.Center,
                         ) {
-                            LucideIcon(R.drawable.lc_x, TextMain, 14.dp, contentDescription = "Đóng")
+                            LucideIcon(R.drawable.lc_x, TextMain, 14.dp, contentDescription = "Close")
                         }
                     }
 
@@ -969,14 +979,14 @@ internal fun PermissionGuideDialog(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         OutlineCta(
-                            text = "‹ Trước",
+                            text = "‹ Previous",
                             onClick = { onPrev?.invoke() },
                             modifier = Modifier.weight(1f),
                             height = 40.dp,
                             radius = 11.dp,
                         )
                         OutlineCta(
-                            text = if (onNext != null) "Tiếp theo ›" else "Đóng",
+                            text = if (onNext != null) "Next ›" else "Close",
                             onClick = { if (onNext != null) onNext() else onDismiss() },
                             modifier = Modifier.weight(1f),
                             height = 40.dp,

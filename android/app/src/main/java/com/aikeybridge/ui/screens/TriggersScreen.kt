@@ -90,21 +90,21 @@ fun TriggersScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(start = 24.dp, end = 24.dp, top = 14.dp, bottom = 16.dp),
         ) {
-            ScreenTitle("Dò trợ lý", size = 26.sp)
+            ScreenTitle("Detect assistant", size = 26.sp)
             Gap(10.dp)
             BodyText(
-                "Bấm Dò, rồi gọi trợ lý gốc hoặc bấm nút AI trong ${AppViewModel.SNIFF_WINDOW_MS / 1000} giây. " +
-                    "Chọn cửa sổ vừa hiện để lưu làm trigger. App chỉ ghi tên gói và tên lớp cửa sổ.",
+                "Tap Scan, then invoke the original assistant or press the AI button within ${AppViewModel.SNIFF_WINDOW_MS / 1000} seconds. " +
+                    "Select the window to save it as a trigger. The app records only package and window class names.",
                 13.5.sp,
                 Muted,
                 lineHeight = 20.sp,
             )
 
-            SectionLabel("Đang dùng · ${config.profile.displayName}", Modifier.padding(top = 10.dp))
+            SectionLabel("In use · ${config.profile.displayName}", Modifier.padding(top = 10.dp))
             Panel {
                 val builtIn = config.triggers.filterNot { it.custom }
                 if (builtIn.isEmpty() && customTriggers.isEmpty()) {
-                    BodyText("Chưa có trigger nào. Dò để thêm.", 12.sp, TextFaint, Modifier.padding(vertical = 14.dp))
+                    BodyText("No triggers yet. Scan to add one.", 12.sp, TextFaint, Modifier.padding(vertical = 14.dp))
                 }
                 builtIn.forEachIndexed { index, trigger ->
                     TriggerRow(
@@ -116,7 +116,7 @@ fun TriggersScreen(
                 customTriggers.forEachIndexed { index, trigger ->
                     TriggerRow(
                         title = trigger.className.substringAfterLast('.'),
-                        detail = "${trigger.packageName} · tự dò",
+                        detail = "${trigger.packageName} · detected",
                         divider = index != customTriggers.lastIndex,
                         onRemove = { onRemove(trigger) },
                     )
@@ -125,7 +125,7 @@ fun TriggersScreen(
 
             if (sniffer.active || candidates.isNotEmpty()) {
                 SectionLabel(
-                    if (sniffer.active) "Đang dò · ${(remainingMs + 999) / 1000}s" else "Kết quả dò · ${candidates.size} cửa sổ",
+                    if (sniffer.active) "Scanning · ${(remainingMs + 999) / 1000}s" else "Results · ${candidates.size} windows",
                     Modifier.padding(top = 10.dp),
                 )
                 if (sniffer.active) {
@@ -148,7 +148,7 @@ fun TriggersScreen(
                 Panel {
                     if (candidates.isEmpty()) {
                         BodyText(
-                            "Chưa thấy cửa sổ nào. Gọi trợ lý gốc ngay bây giờ…",
+                            "No windows yet. Invoke the original assistant now…",
                             12.sp,
                             TextFaint,
                             Modifier.padding(vertical = 14.dp),
@@ -173,14 +173,14 @@ fun TriggersScreen(
         ) {
             if (!accessibilityOn) {
                 MonoText(
-                    "Cần cấp quyền Shizuku để dò cửa sổ trợ lý.",
+                    "Grant Shizuku access to scan assistant windows.",
                     9.5.sp,
                     TextDim,
                     Modifier.padding(start = 2.dp, bottom = 10.dp),
                 )
             }
             PrimaryCta(
-                text = if (sniffer.active) "Dừng dò" else "Dò trong ${AppViewModel.SNIFF_WINDOW_MS / 1000} giây",
+                text = if (sniffer.active) "Stop scan" else "Scan for ${AppViewModel.SNIFF_WINDOW_MS / 1000} seconds",
                 onClick = if (sniffer.active) onStop else onStart,
                 leadingIcon = if (sniffer.active) R.drawable.lc_x else R.drawable.lc_scan_search,
                 enabled = accessibilityOn || sniffer.active,
@@ -205,7 +205,7 @@ private fun TriggerRow(title: String, detail: String, divider: Boolean, onRemove
             MonoText(detail, 9.sp, TextFaint, maxLines = 2)
         }
         if (onRemove != null) {
-            CircleButton(R.drawable.lc_trash_2, "Xoá trigger", onRemove, tint = TextDim, iconSize = 14.dp)
+            CircleButton(R.drawable.lc_trash_2, "Delete trigger", onRemove, tint = TextDim, iconSize = 14.dp)
         }
     }
 }
@@ -230,14 +230,14 @@ private fun CandidateRow(candidate: Sniffer.Candidate, saved: Boolean, divider: 
                     Modifier.weight(1f, fill = false),
                     maxLines = 1,
                 )
-                if (candidate.looksLikeAssistant) TinyTag("giống trợ lý", Accent)
+                if (candidate.looksLikeAssistant) TinyTag("likely assistant", Accent)
             }
-            MonoText("${candidate.packageName} · ${candidate.hits} lần", 9.sp, TextFaint)
+            MonoText("${candidate.packageName} · ${candidate.hits} hits", 9.sp, TextFaint)
         }
         if (saved) {
             LucideIcon(R.drawable.lc_check, Accent, 14.dp)
         } else {
-            MonoText("lưu", 9.5.sp, TextLabel)
+            MonoText("save", 9.5.sp, TextLabel)
         }
     }
 }

@@ -51,12 +51,12 @@ object AssistOverlay {
     private fun launchWithBundle(context: Context, bundle: Bundle, label: String): LaunchOutcome =
         runCatching {
             val manager = context.getSystemService(SearchManager::class.java)
-                ?: return LaunchOutcome(false, "$label lỗi: SearchManager null")
+                ?: return LaunchOutcome(false, "$label failed: SearchManager null")
             SearchManager::class.java.getMethod("launchAssist", Bundle::class.java).invoke(manager, bundle)
             LaunchOutcome(true, label)
         }.getOrElse {
             val cause = it.cause ?: it
-            LaunchOutcome(false, "$label lỗi: ${cause.javaClass.simpleName}: ${cause.message}")
+            LaunchOutcome(false, "$label failed: ${cause.javaClass.simpleName}: ${cause.message}")
         }
 
     @SuppressLint("PrivateApi")
@@ -90,11 +90,11 @@ object AssistOverlay {
             if (ok) {
                 LaunchOutcome(true, "CircleToSearch (VoiceInteraction)")
             } else {
-                LaunchOutcome(false, "showSessionFromSession trả về false")
+                LaunchOutcome(false, "showSessionFromSession returned false")
             }
         }.getOrElse {
             val cause = it.cause ?: it
-            LaunchOutcome(false, "VoiceInteraction lỗi: ${cause.javaClass.simpleName}: ${cause.message}")
+            LaunchOutcome(false, "VoiceInteraction failed: ${cause.javaClass.simpleName}: ${cause.message}")
         }
 
     @SuppressLint("PrivateApi")
@@ -112,6 +112,6 @@ object AssistOverlay {
             LaunchOutcome(true, "CircleToSearch (ContextualSearch)")
         }.getOrElse {
             val cause = it.cause ?: it
-            LaunchOutcome(false, "ContextualSearch lỗi: ${cause.javaClass.simpleName}: ${cause.message}")
+            LaunchOutcome(false, "ContextualSearch failed: ${cause.javaClass.simpleName}: ${cause.message}")
         }
 }

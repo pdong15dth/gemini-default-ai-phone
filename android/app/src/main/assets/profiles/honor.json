@@ -13,11 +13,11 @@
   ],
   "cooldown_ms": 1600,
   "dismiss_delay_ms": 450,
-  "autostart_hint": "Trình quản lý điện thoại → Khởi chạy ứng dụng → AI Key Bridge → Quản lý thủ công, bật cả 3 mục.",
+  "autostart_hint": "Phone Manager → App launch → AI Key Bridge → Manage manually. Enable all three options.",
   "triggers": [
     {
       "id": "yoyo_honor",
-      "label": "YOYO / nhấn giữ nút nguồn",
+      "label": "YOYO / hold Power",
       "package": "com.hihonor.magicvoice",
       "class_regex": ".*(VoiceAssistant|Magicvoice|FloatWindow|Panel).*"
     },

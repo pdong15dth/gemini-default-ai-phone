@@ -36,7 +36,7 @@ class ShellUserService() : IShellService.Stub() {
                 return JSONObject()
                     .put("exit", -1)
                     .put("out", runCatching { outFuture.get(200, TimeUnit.MILLISECONDS) }.getOrDefault(""))
-                    .put("err", "Lệnh quá thời gian (8s).")
+                    .put("err", "Command timed out (8s).")
                     .toString()
             }
             val stdout = runCatching { outFuture.get(1, TimeUnit.SECONDS) }.getOrDefault("")

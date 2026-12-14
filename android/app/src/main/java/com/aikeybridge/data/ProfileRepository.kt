@@ -56,7 +56,7 @@ object ProfileRepository {
                 runCatching {
                     parseProfile(context.assets.open(path).bufferedReader().use { it.readText() })
                 }.onFailure {
-                    Diagnostics.error("profile", "Bỏ qua $file: ${it.message}")
+                    Diagnostics.error("profile", "Skipping $file: ${it.message}")
                 }.getOrNull()?.also { assets[it.id] = path }
             }
             .sortedWith(compareByDescending<OemProfile> { it.verified }.thenBy { it.displayName })
@@ -65,7 +65,7 @@ object ProfileRepository {
             val root = JSONObject(context.assets.open(TARGETS_FILE).bufferedReader().use { it.readText() })
             root.getJSONArray("targets").objects().map(::parseTarget)
         }.onFailure {
-            Diagnostics.error("profile", "Không đọc được $TARGETS_FILE: ${it.message}")
+            Diagnostics.error("profile", "Cannot read $TARGETS_FILE: ${it.message}")
         }.getOrDefault(emptyList())
 
         return Catalog(
@@ -120,7 +120,7 @@ object ProfileRepository {
         val type = when (launch.getString("type")) {
             "assist" -> LaunchType.ASSIST
             "package" -> LaunchType.PACKAGE
-            else -> error("launch.type không hợp lệ")
+            else -> error("Invalid launch.type")
         }
         return AssistantTarget(
             id = item.getString("id"),
@@ -161,7 +161,7 @@ object ProfileRepository {
         packages = listOf("com.google.android.apps.bard", "com.google.android.googlequicksearchbox"),
         launchType = LaunchType.PACKAGE,
         assistAction = null,
-        launchLabel = "mở app",
+        launchLabel = "open app",
         beta = false,
         overlayNeedsDefaultAssistant = true,
         shellKeyevent = 219,

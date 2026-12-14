@@ -96,7 +96,7 @@ internal fun shareLog(context: Context, file: java.io.File): Boolean =
             clipData = android.content.ClipData.newRawUri(file.name, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        val chooser = Intent.createChooser(share, "Chia sẻ log chẩn đoán")
+        val chooser = Intent.createChooser(share, "Share diagnostic logs")
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         context.startActivity(chooser)
     }.isSuccess

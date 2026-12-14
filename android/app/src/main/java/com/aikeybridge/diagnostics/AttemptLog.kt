@@ -43,13 +43,13 @@ data class AttemptSummary(
 object AttemptStats {
 
     private val weekdayLabels = mapOf(
-        Calendar.MONDAY to "T2",
-        Calendar.TUESDAY to "T3",
-        Calendar.WEDNESDAY to "T4",
-        Calendar.THURSDAY to "T5",
-        Calendar.FRIDAY to "T6",
-        Calendar.SATURDAY to "T7",
-        Calendar.SUNDAY to "CN",
+        Calendar.MONDAY to "Mon",
+        Calendar.TUESDAY to "Tue",
+        Calendar.WEDNESDAY to "Wed",
+        Calendar.THURSDAY to "Thu",
+        Calendar.FRIDAY to "Fri",
+        Calendar.SATURDAY to "Sat",
+        Calendar.SUNDAY to "Sun",
     )
 
     /** Tổng hợp [days] ngày gần nhất, tính cả hôm nay. */

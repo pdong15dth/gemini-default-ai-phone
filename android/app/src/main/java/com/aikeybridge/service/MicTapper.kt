@@ -10,9 +10,9 @@ import com.aikeybridge.model.VoiceUiSpec
 
 enum class TapResult(val label: String) {
     NODE_CLICK("node click"),
-    NODE_GESTURE("chạm theo node"),
-    FALLBACK_GESTURE("chạm theo vị trí"),
-    NONE("không thấy nút"),
+    NODE_GESTURE("tap by node"),
+    FALLBACK_GESTURE("tap by position"),
+    NONE("button missing"),
     ;
 
     val ok: Boolean get() = this != NONE

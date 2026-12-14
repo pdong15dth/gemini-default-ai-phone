@@ -49,8 +49,8 @@ object EngineDaemonMain {
      */
     fun engineScriptContent(extDir: String): String = buildString {
         appendLine("#!/system/bin/sh")
-        appendLine("# AI Key Bridge — Engine nội bộ thuần /system/bin/sh (UID 2000).")
-        appendLine("# Không dùng app_process để giữ VivoCommonService HasShellAppProc=false.")
+        appendLine("# AI Key Bridge — internal /system/bin/sh engine (UID 2000).")
+        appendLine("# Avoid app_process to keep VivoCommonService HasShellAppProc=false.")
         appendLine("exec </dev/null >/dev/null 2>&1")
         appendLine("trap \"\" HUP INT TERM")
         appendLine("for cg in ${WatchScript.ESCAPE_CGROUPS}; do echo \$\$ 2>/dev/null > \"\$cg/cgroup.procs\"; done")

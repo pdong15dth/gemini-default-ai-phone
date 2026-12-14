@@ -64,21 +64,21 @@ fun ProfilesScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(start = 24.dp, end = 24.dp, top = 14.dp, bottom = 16.dp),
         ) {
-            ScreenTitle("Profile ROM", size = 26.sp)
+            ScreenTitle("ROM profile", size = 26.sp)
             Gap(10.dp)
             BodyText(
-                "Máy: ${device.displayName}. " +
-                    (detected?.let { "Tự nhận diện ra ${it.displayName}." } ?: "Chưa có profile khớp hãng này."),
+                "Device: ${device.displayName}. " +
+                    (detected?.let { "Detected ${it.displayName}." } ?: "No matching brand profile."),
                 13.5.sp,
                 Muted,
                 lineHeight = 20.sp,
             )
 
-            SectionLabel("Chọn hãng", Modifier.padding(top = 10.dp))
+            SectionLabel("Choose brand", Modifier.padding(top = 10.dp))
             Panel {
                 ProfileRow(
-                    name = "Tự nhận diện",
-                    subtitle = "→ ${detected?.displayName ?: "chưa có · chỉ dùng trigger tự dò"}",
+                    name = "Auto-detect",
+                    subtitle = "→ ${detected?.displayName ?: "none · detected triggers only"}",
                     selected = !config.manualProfile,
                     tag = null,
                     onClick = { onSelect(null) },
@@ -88,14 +88,14 @@ fun ProfilesScreen(
                         name = profile.displayName,
                         subtitle = "${profile.assistantName} · ${profile.os} · ${profile.triggers.size} trigger",
                         selected = config.manualProfile && config.profile.id == profile.id,
-                        tag = if (profile.verified) "đã kiểm chứng" to Accent else "beta" to Warn,
+                        tag = if (profile.verified) "verified" to Accent else "beta" to Warn,
                         matched = profile.id == config.detectedProfileId,
                         onClick = { onSelect(profile.id) },
                     )
                 }
                 ProfileRow(
-                    name = "Hãng khác",
-                    subtitle = "chỉ dùng trigger tự dò",
+                    name = "Other brand",
+                    subtitle = "use detected triggers only",
                     selected = config.manualProfile && config.profile.isGeneric,
                     tag = null,
                     divider = false,
@@ -104,8 +104,8 @@ fun ProfilesScreen(
             }
             Gap(12.dp)
             BodyText(
-                "Profile beta lấy tên gói và tên cửa sổ trợ lý từ thông tin công khai, chưa thử trên máy thật. " +
-                    "Nếu bấm nút AI mà app không phản ứng, dùng Dò trợ lý để lưu đúng cửa sổ của máy bạn.",
+                "Beta profiles use publicly available package and window names and have not been tested on hardware. " +
+                    "If the AI button has no effect, use Detect assistant to save the correct window.",
                 11.sp,
                 TextFaint,
                 Modifier.padding(horizontal = 2.dp),
@@ -113,7 +113,7 @@ fun ProfilesScreen(
             )
         }
         OutlineCta(
-            text = "Dò cửa sổ trợ lý",
+            text = "Detect assistant window",
             onClick = onOpenTriggers,
             icon = R.drawable.lc_scan_search,
             iconTint = Accent,
@@ -151,7 +151,7 @@ internal fun ProfileRow(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (matched) StatusDot(Accent, 5.dp)
-                MonoText(if (matched) "khớp máy này · $subtitle" else subtitle, 9.sp, TextFaint)
+                MonoText(if (matched) "matches this device · $subtitle" else subtitle, 9.sp, TextFaint)
             }
         }
         Box(

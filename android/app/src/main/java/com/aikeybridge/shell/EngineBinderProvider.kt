@@ -148,7 +148,7 @@ class EngineBinderProvider : ContentProvider() {
             service()?.let { daemon ->
                 runCatching {
                     val raw = withTimeoutOrNull(timeoutMs) { daemon.exec(command) }
-                        ?: return@withContext ShellResult(-1, "", "Lệnh quá thời gian (${timeoutMs / 1000}s).")
+                        ?: return@withContext ShellResult(-1, "", "Command timed out (${timeoutMs / 1000}s).")
                     val json = JSONObject(raw)
                     return@withContext ShellResult(
                         exitCode = json.optInt("exit", -1),
@@ -192,7 +192,7 @@ class EngineBinderProvider : ContentProvider() {
                     }
                     delay(25)
                 }
-                ShellResult(-1, "", "Lệnh quá thời gian (${timeoutMs / 1000}s).")
+                ShellResult(-1, "", "Command timed out (${timeoutMs / 1000}s).")
             } catch (_: Throwable) {
                 null
             } finally {

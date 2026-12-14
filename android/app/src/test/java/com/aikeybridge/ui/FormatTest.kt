@@ -6,19 +6,19 @@ import org.junit.Test
 class FormatTest {
 
     @Test
-    fun secondsUseVietnameseDecimalComma() {
-        assertEquals("1,1s", Format.seconds(1100))
-        assertEquals("1,5s", Format.seconds(1460))
-        assertEquals("0,0s", Format.seconds(0))
+    fun secondsUseEnglishDecimalPoint() {
+        assertEquals("1.1s", Format.seconds(1100))
+        assertEquals("1.5s", Format.seconds(1460))
+        assertEquals("0.0s", Format.seconds(0))
         assertEquals("—", Format.seconds(null))
     }
 
     @Test
     fun relativeTime() {
-        assertEquals("vừa xong", Format.relative(1_000, 30_000))
-        assertEquals("2 phút trước", Format.relative(0, 125_000))
-        assertEquals("3 giờ trước", Format.relative(0, 3 * 3_600_000L + 5))
-        assertEquals("2 ngày trước", Format.relative(0, 49 * 3_600_000L))
+        assertEquals("just now", Format.relative(1_000, 30_000))
+        assertEquals("2 min ago", Format.relative(0, 125_000))
+        assertEquals("3 hr ago", Format.relative(0, 3 * 3_600_000L + 5))
+        assertEquals("2 days ago", Format.relative(0, 49 * 3_600_000L))
     }
 
     @Test
@@ -45,11 +45,11 @@ class FormatTest {
             ),
         )
         assertEquals(
-            "role assistant" to "bỏ Google",
+            "role assistant" to "remove Google",
             Format.shortCommand("cmd role remove-role-holder android.app.role.ASSISTANT com.google.android.googlequicksearchbox"),
         )
         assertEquals(
-            "locale ai.copilot" to "xoá locale riêng",
+            "locale ai.copilot" to "clear app language",
             Format.shortCommand("cmd locale set-app-locales com.vivo.ai.copilot --locales \"\""),
         )
         assertEquals(

@@ -6,21 +6,21 @@ import java.util.Locale
 
 object Format {
 
-    /** 1100 → "1,1s" theo kiểu số Việt Nam. */
+    /** 1100 → "1.1s" in English. */
     fun seconds(ms: Long?): String {
         if (ms == null) return "—"
         val tenths = (ms + 50) / 100
-        return "${tenths / 10},${tenths % 10}s"
+        return "${tenths / 10}.${tenths % 10}s"
     }
 
     fun relative(at: Long, now: Long): String {
         val diff = (now - at).coerceAtLeast(0)
         val minutes = diff / 60_000
         return when {
-            minutes < 1 -> "vừa xong"
-            minutes < 60 -> "$minutes phút trước"
-            minutes < 24 * 60 -> "${minutes / 60} giờ trước"
-            else -> "${minutes / (24 * 60)} ngày trước"
+            minutes < 1 -> "just now"
+            minutes < 60 -> "$minutes min ago"
+            minutes < 24 * 60 -> "${minutes / 60} hr ago"
+            else -> "${minutes / (24 * 60)} days ago"
         }
     }
 
@@ -48,15 +48,15 @@ object Format {
             parts.size >= 4 && parts[0] == "settings" && parts[1] == "put" ->
                 "${parts[2]} ${parts[3]}" to "→ ${parts.getOrNull(4)?.substringBefore('/')?.let(::friendly) ?: ""}"
             parts.size >= 4 && parts[0] == "settings" && parts[1] == "delete" ->
-                "${parts[2]} ${parts[3]}" to "xoá giá trị"
+                "${parts[2]} ${parts[3]}" to "clear value"
             parts.size >= 5 && parts[0] == "cmd" && parts[1] == "appops" ->
                 "appops ${shortPkg(parts[3])}" to listOfNotNull(parts.getOrNull(4), parts.getOrNull(5)).joinToString(" · ")
             parts.size >= 5 && parts[0] == "cmd" && parts[1] == "role" ->
                 "role ${parts[3].substringAfterLast('.').lowercase()}" to
-                    (if (parts[2].startsWith("remove")) "bỏ ${friendly(parts[4])}" else "→ ${friendly(parts[4])}")
+                    (if (parts[2].startsWith("remove")) "remove ${friendly(parts[4])}" else "→ ${friendly(parts[4])}")
             parts.size >= 4 && parts[0] == "cmd" && parts[1] == "locale" ->
                 "locale ${shortPkg(parts[3])}" to
-                    (parts.getOrNull(5)?.takeUnless { it == "\"\"" } ?: "xoá locale riêng")
+                    (parts.getOrNull(5)?.takeUnless { it == "\"\"" } ?: "clear app language")
             else -> command.take(40) to ""
         }
     }

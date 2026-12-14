@@ -44,9 +44,9 @@ object DeviceDetector {
     )
 
     fun read(context: Context? = null): DeviceInfo {
-        val manufacturer = Build.MANUFACTURER.orEmpty().ifBlank { "Không rõ" }
-        val brand = Build.BRAND.orEmpty().ifBlank { "Không rõ" }
-        val model = Build.MODEL.orEmpty().ifBlank { "Không rõ" }
+        val manufacturer = Build.MANUFACTURER.orEmpty().ifBlank { "Unknown" }
+        val brand = Build.BRAND.orEmpty().ifBlank { "Unknown" }
+        val model = Build.MODEL.orEmpty().ifBlank { "Unknown" }
         return DeviceInfo(
             manufacturer = manufacturer,
             brand = brand,

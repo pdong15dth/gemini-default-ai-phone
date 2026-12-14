@@ -56,7 +56,7 @@ class ProvisionerTest {
         val shell = FakeShell(
             mapOf("reset missing" to ShellResult(1, "", "Unknown package: com.example")),
         )
-        val restore = listOf(RestoreStep("missing", "Bỏ appops", "reset missing", ""))
+        val restore = listOf(RestoreStep("missing", "Reset appops", "reset missing", ""))
 
         val report = Provisioner(shell, emptyList(), restore).runRestore { _, _, _ -> }
 

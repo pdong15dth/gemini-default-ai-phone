@@ -13,11 +13,11 @@
   ],
   "cooldown_ms": 1600,
   "dismiss_delay_ms": 500,
-  "autostart_hint": "Cài đặt → Ứng dụng → Quản lý ứng dụng → AI Key Bridge → Tự khởi chạy + Cho phép hoạt động nền.",
+  "autostart_hint": "Settings → Apps → Manage apps → AI Key Bridge → Auto-start + Allow background activity.",
   "triggers": [
     {
       "id": "breeno_heytap",
-      "label": "Breeno / nút Action",
+      "label": "Breeno / Action button",
       "package": "com.heytap.speechassist",
       "class_regex": ".*(SpeechAssist|FloatWindow|Floating|Breeno).*"
     },
