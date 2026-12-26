@@ -90,21 +90,21 @@ fun TriggersScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(start = 24.dp, end = 24.dp, top = 14.dp, bottom = 16.dp),
         ) {
-            ScreenTitle("Dò trợ lý", size = 26.sp)
+            ScreenTitle("探测助手", size = 26.sp)
             Gap(10.dp)
             BodyText(
-                "Bấm Dò, rồi gọi trợ lý gốc hoặc bấm nút AI trong ${AppViewModel.SNIFF_WINDOW_MS / 1000} giây. " +
-                    "Chọn cửa sổ vừa hiện để lưu làm trigger. App chỉ ghi tên gói và tên lớp cửa sổ.",
+                "点击“探测”，然后在 ${AppViewModel.SNIFF_WINDOW_MS / 1000} 秒内调用原厂助手或按下 AI 键。" +
+                    "选择刚刚出现的窗口保存为触发器。应用只记录包名和窗口类名。",
                 13.5.sp,
                 Muted,
                 lineHeight = 20.sp,
             )
 
-            SectionLabel("Đang dùng · ${config.profile.displayName}", Modifier.padding(top = 10.dp))
+            SectionLabel("正在使用 · ${config.profile.displayName}", Modifier.padding(top = 10.dp))
             Panel {
                 val builtIn = config.triggers.filterNot { it.custom }
                 if (builtIn.isEmpty() && customTriggers.isEmpty()) {
-                    BodyText("Chưa có trigger nào. Dò để thêm.", 12.sp, TextFaint, Modifier.padding(vertical = 14.dp))
+                    BodyText("暂无触发器。探测以添加。", 12.sp, TextFaint, Modifier.padding(vertical = 14.dp))
                 }
                 builtIn.forEachIndexed { index, trigger ->
                     TriggerRow(
@@ -116,7 +116,7 @@ fun TriggersScreen(
                 customTriggers.forEachIndexed { index, trigger ->
                     TriggerRow(
                         title = trigger.className.substringAfterLast('.'),
-                        detail = "${trigger.packageName} · tự dò",
+                        detail = "${trigger.packageName} · 自动探测",
                         divider = index != customTriggers.lastIndex,
                         onRemove = { onRemove(trigger) },
                     )
@@ -125,7 +125,7 @@ fun TriggersScreen(
 
             if (sniffer.active || candidates.isNotEmpty()) {
                 SectionLabel(
-                    if (sniffer.active) "Đang dò · ${(remainingMs + 999) / 1000}s" else "Kết quả dò · ${candidates.size} cửa sổ",
+                    if (sniffer.active) "正在探测 · ${(remainingMs + 999) / 1000}秒" else "探测结果 · ${candidates.size} 个窗口",
                     Modifier.padding(top = 10.dp),
                 )
                 if (sniffer.active) {
@@ -148,7 +148,7 @@ fun TriggersScreen(
                 Panel {
                     if (candidates.isEmpty()) {
                         BodyText(
-                            "Chưa thấy cửa sổ nào. Gọi trợ lý gốc ngay bây giờ…",
+                            "尚未发现窗口。请立即调用原厂助手…",
                             12.sp,
                             TextFaint,
                             Modifier.padding(vertical = 14.dp),
@@ -173,14 +173,14 @@ fun TriggersScreen(
         ) {
             if (!accessibilityOn) {
                 MonoText(
-                    "Cần cấp quyền Shizuku để dò cửa sổ trợ lý.",
+                    "需要授予 Shizuku 权限才能探测助手窗口。",
                     9.5.sp,
                     TextDim,
                     Modifier.padding(start = 2.dp, bottom = 10.dp),
                 )
             }
             PrimaryCta(
-                text = if (sniffer.active) "Dừng dò" else "Dò trong ${AppViewModel.SNIFF_WINDOW_MS / 1000} giây",
+                text = if (sniffer.active) "停止探测" else "在 ${AppViewModel.SNIFF_WINDOW_MS / 1000} 秒内探测",
                 onClick = if (sniffer.active) onStop else onStart,
                 leadingIcon = if (sniffer.active) R.drawable.lc_x else R.drawable.lc_scan_search,
                 enabled = accessibilityOn || sniffer.active,
@@ -205,7 +205,7 @@ private fun TriggerRow(title: String, detail: String, divider: Boolean, onRemove
             MonoText(detail, 9.sp, TextFaint, maxLines = 2)
         }
         if (onRemove != null) {
-            CircleButton(R.drawable.lc_trash_2, "Xoá trigger", onRemove, tint = TextDim, iconSize = 14.dp)
+            CircleButton(R.drawable.lc_trash_2, "删除触发器", onRemove, tint = TextDim, iconSize = 14.dp)
         }
     }
 }
@@ -230,14 +230,14 @@ private fun CandidateRow(candidate: Sniffer.Candidate, saved: Boolean, divider: 
                     Modifier.weight(1f, fill = false),
                     maxLines = 1,
                 )
-                if (candidate.looksLikeAssistant) TinyTag("giống trợ lý", Accent)
+                if (candidate.looksLikeAssistant) TinyTag("类似助手", Accent)
             }
-            MonoText("${candidate.packageName} · ${candidate.hits} lần", 9.sp, TextFaint)
+            MonoText("${candidate.packageName} · ${candidate.hits} 次", 9.sp, TextFaint)
         }
         if (saved) {
             LucideIcon(R.drawable.lc_check, Accent, 14.dp)
         } else {
-            MonoText("lưu", 9.5.sp, TextLabel)
+            MonoText("保存", 9.5.sp, TextLabel)
         }
     }
 }

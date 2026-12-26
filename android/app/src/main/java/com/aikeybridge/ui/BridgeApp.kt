@@ -106,7 +106,7 @@ fun BridgeApp(viewModel: AppViewModel) {
     LaunchedEffect(exportFile) {
         exportFile?.let {
             if (!shareLog(context, it)) {
-                viewModel.showMessage("Đã lưu log tại ${it.absolutePath} (không mở được bảng chia sẻ).")
+                viewModel.showMessage("日志已保存至 ${it.absolutePath}（无法打开分享面板）。")
             }
             viewModel.consumeExport()
         }

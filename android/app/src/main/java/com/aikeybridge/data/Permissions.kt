@@ -36,21 +36,21 @@ data class VivoAppPerms(
 
     fun missingGoogleSummary(): String? {
         val missing = buildList {
-            if (autostart == false) add("Tự động khởi động")
-            if (floating == false) add("Cửa sổ nổi")
-            if (lockScreen == false) add("Màn hình khóa")
+            if (autostart == false) add("自动启动")
+            if (floating == false) add("悬浮窗")
+            if (lockScreen == false) add("锁屏")
         }
-        return if (missing.isEmpty()) null else "Đang tắt: ${missing.joinToString(", ")}"
+        return if (missing.isEmpty()) null else "已关闭：${missing.joinToString(", ")}"
     }
 
     fun missingGeminiSummary(): String? {
         val missing = buildList {
-            if (autostart == false) add("Tự động khởi động")
-            if (floating == false) add("Cửa sổ nổi")
-            if (lockScreen == false) add("Màn hình khóa")
-            if (bgPopup == false) add("Cửa sổ bật lên dưới nền")
+            if (autostart == false) add("自动启动")
+            if (floating == false) add("悬浮窗")
+            if (lockScreen == false) add("锁屏")
+            if (bgPopup == false) add("后台弹出界面")
         }
-        return if (missing.isEmpty()) null else "Đang tắt: ${missing.joinToString(", ")}"
+        return if (missing.isEmpty()) null else "已关闭：${missing.joinToString(", ")}"
     }
 
     /**

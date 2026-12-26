@@ -59,7 +59,7 @@ object Diagnostics {
             if (historyDir != null) return
             historyDir = context.applicationContext.filesDir
         }
-        info("process", "Tiến trình khởi động (pid ${android.os.Process.myPid()}).")
+        info("process", "启动进程 (pid ${android.os.Process.myPid()}).")
     }
 
     fun log(level: Level, tag: String, message: String) {
@@ -118,9 +118,9 @@ object Diagnostics {
         SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date(at))
 
     fun textSnapshot(): String = buildString {
-        appendLine("AI Key Bridge ${BuildConfig.VERSION_NAME} · log chẩn đoán")
-        appendLine("Không chứa nội dung màn hình, âm thanh hay thông tin cá nhân.")
-        appendLine("Thời gian | Mức | Nguồn | Nội dung")
+        appendLine("AI Key Bridge ${BuildConfig.VERSION_NAME} · 诊断日志")
+        appendLine("不包含屏幕内容、声音或个人信息。")
+        appendLine("时间 | 级别 | 来源 | 内容")
         appendLine("-".repeat(72))
         _entries.value.forEach { entry ->
             appendLine("${fullTime(entry.at)} | ${entry.level} | ${entry.tag} | ${entry.message}")
@@ -156,15 +156,15 @@ object Diagnostics {
             zip.writeText(
                 "device.txt",
                 buildString {
-                    appendLine("Hãng: ${device.manufacturer}")
-                    appendLine("Nhánh: ${device.brand}")
-                    appendLine("Máy: ${device.model}${device.marketName?.let { " ($it)" } ?: ""}")
-                    appendLine("ROM: ${device.romVersion ?: "không đọc được"}")
+                    appendLine("厂商: ${device.manufacturer}")
+                    appendLine("品牌: ${device.brand}")
+                    appendLine("机型: ${device.model}${device.marketName?.let { " ($it)" } ?: ""}")
+                    appendLine("ROM：${device.romVersion ?: "无法读取"}")
                     appendLine("Android: ${device.androidRelease} (API ${device.sdk})")
                     appendLine("Fingerprint: ${device.fingerprint}")
-                    val source = if (config.manualProfile) "chọn tay" else "tự nhận diện"
+                    val source = if (config.manualProfile) "手动选择" else "自动识别"
                     appendLine("Profile: ${config.profile.id} · schema ${config.profile.schema} · $source")
-                    appendLine("Đích: ${config.target.id} (${config.target.packages.joinToString()})")
+                    appendLine("目标: ${config.target.id} (${config.target.packages.joinToString()})")
                     appendLine("Trigger: ${config.triggers.joinToString { "${it.packageName}/${it.classRegex.pattern}" }}")
                     appendLine("App: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
                 },
@@ -217,7 +217,7 @@ object Diagnostics {
                     zip.putNextEntry(ZipEntry("logcat-system.txt"))
                     // Bản nén có thể bị cắt cụt — giữ phần đã giải nén được thay vì làm hỏng cả file zip.
                     runCatching { GZIPInputStream(gz.inputStream()).use { it.copyTo(zip) } }
-                        .onFailure { zip.write("\n[giải nén dở: $it]\n".toByteArray()) }
+                        .onFailure { zip.write("\n[解压中断: $it]\n".toByteArray()) }
                     zip.closeEntry()
                 } ?: report.logcatText?.let { zip.writeText("logcat-system.txt", it) }
             }
@@ -231,13 +231,13 @@ object Diagnostics {
             )
             zip.writeText(
                 "README.txt",
-                "log.txt, history*.log, attempts.txt: log của AI Key Bridge — tên gói, tên lớp cửa sổ,\n" +
-                    "trạng thái lệnh và thời lượng. Không chứa văn bản trên màn hình, âm thanh, danh bạ hay vị trí.\n" +
-                    "exit-reasons.txt: các lần app bị tắt và lý do (vuốt khỏi đa nhiệm, ROM dọn RAM, crash...).\n" +
-                    "script-state.txt: script nền lúc khởi động (pid, cgroup) và lần cuối còn sống.\n" +
-                    "packages.txt: phiên bản app liên quan (Shizuku, Gemini, trợ lý gốc).\n" +
-                    "logcat-*.txt, system-state.txt: log hệ thống của cả máy. Có thể chứa tên app khác,\n" +
-                    "tên Wi-Fi hay tài khoản — chỉ gửi riêng cho người phát triển, không đăng công khai.\n",
+                "log.txt, history*.log, attempts.txt: AI Key Bridge 的日志 — 包名、窗口类名、\n" +
+                    "命令状态和耗时。不包含屏幕文本、声音、联系人或位置信息。\n" +
+                    "exit-reasons.txt: 应用被关闭的时间及原因（从多任务划掉、ROM 清理内存、崩溃...）。\n" +
+                    "script-state.txt: 后台脚本启动时的状态 (pid, cgroup) 以及最后存活时间。\n" +
+                    "packages.txt: 相关应用版本（Shizuku、Gemini、原厂助手）。\n" +
+                    "logcat-*.txt, system-state.txt: 整机系统日志。可能包含其他应用名称、\n" +
+                    "Wi-Fi 名称或账号 — 仅私下发送给开发者，不会公开发布。\n",
             )
         }
 
@@ -247,7 +247,7 @@ object Diagnostics {
             ?.drop(3)
             ?.forEach { it.delete() }
 
-        log(Level.INFO, "export", "Đã tạo ${file.name}")
+        log(Level.INFO, "export", "已创建 ${file.name}")
         return file
     }
 
@@ -272,7 +272,7 @@ object Diagnostics {
             ).redirectErrorStream(true).start()
             process.inputStream.use { it.copyTo(this) }
             process.waitFor(5, TimeUnit.SECONDS)
-        }.onFailure { write("Không đọc được logcat: $it\n".toByteArray()) }
+        }.onFailure { write("无法读取 logcat: $it\n".toByteArray()) }
         closeEntry()
     }
 
@@ -282,19 +282,19 @@ object Diagnostics {
      */
     private fun scriptState(context: Context): String = buildString {
         val dir = context.getExternalFilesDir(null)
-        if (dir == null) return "Không có thư mục ngoài của app."
-        appendLine("Bây giờ: ${fullTime(System.currentTimeMillis())}")
+        if (dir == null) return "应用没有外部存储目录。"
+        appendLine("当前时间: ${fullTime(System.currentTimeMillis())}")
         val alive = File(dir, WatchScript.ALIVE_FILE)
         if (alive.exists()) {
-            appendLine("Còn sống lần cuối: ${runCatching { alive.readText().trim() }.getOrDefault("?")} (script ghi mỗi ${WatchScript.ALIVE_INTERVAL_S}s)")
-            appendLine("File sửa lúc: ${fullTime(alive.lastModified())}")
+            appendLine("最后存活: ${runCatching { alive.readText().trim() }.getOrDefault("?")} (脚本每 ${WatchScript.ALIVE_INTERVAL_S}s 写入一次)")
+            appendLine("文件修改时间: ${fullTime(alive.lastModified())}")
         } else {
-            appendLine("Chưa có nhịp sống — script chưa chạy bản mới lần nào.")
+            appendLine("暂无心跳 — 脚本尚未运行过新版本。")
         }
         appendLine()
-        appendLine("### Lúc khởi động script")
+        appendLine("### 脚本启动时")
         val state = File(dir, WatchScript.STATE_FILE)
-        appendLine(if (state.exists()) runCatching { state.readText().trim() }.getOrDefault("?") else "(không có)")
+        appendLine(if (state.exists()) runCatching { state.readText().trim() }.getOrDefault("?") else "(无)")
     }
 
     /** Phiên bản các app liên quan — Shizuku, đích, trợ lý gốc. Đọc bằng PackageManager, không cần Shizuku. */
@@ -304,11 +304,11 @@ object Diagnostics {
         packages.forEach { pkg ->
             val info = runCatching { context.packageManager.getPackageInfo(pkg, 0) }.getOrNull()
             if (info == null) {
-                appendLine("$pkg: không thấy")
+                appendLine("$pkg: 未找到")
             } else {
                 append("$pkg: ${info.versionName} (${info.longVersionCode})")
-                append(" · cập nhật ${fullTime(info.lastUpdateTime)}")
-                appendLine(if (info.applicationInfo?.enabled == false) " · đã tắt" else "")
+                append(" · 更新于 ${fullTime(info.lastUpdateTime)}")
+                appendLine(if (info.applicationInfo?.enabled == false) " · 已关闭" else "")
             }
         }
     }
@@ -317,8 +317,8 @@ object Diagnostics {
     private fun exitReasons(context: Context): String = buildString {
         val manager = context.getSystemService(ActivityManager::class.java)
         val infos = runCatching { manager.getHistoricalProcessExitReasons(context.packageName, 0, 30) }
-            .getOrElse { return "Không đọc được: $it" }
-        if (infos.isEmpty()) appendLine("Chưa có lần tắt nào được ghi lại.")
+            .getOrElse { return "无法读取: $it" }
+        if (infos.isEmpty()) appendLine("尚未记录到任何关闭事件。")
         infos.forEach { info ->
             append("${fullTime(info.timestamp)} | ${exitReasonName(info.reason)}")
             append(" | ${info.processName} pid ${info.pid} | importance ${info.importance}")
@@ -328,7 +328,7 @@ object Diagnostics {
     }
 
     private fun exitReasonName(reason: Int): String = when (reason) {
-        ApplicationExitInfo.REASON_USER_REQUESTED -> "USER_REQUESTED (force-stop / vuốt khỏi đa nhiệm)"
+        ApplicationExitInfo.REASON_USER_REQUESTED -> "USER_REQUESTED (force-stop / 从多任务划掉)"
         ApplicationExitInfo.REASON_USER_STOPPED -> "USER_STOPPED"
         ApplicationExitInfo.REASON_LOW_MEMORY -> "LOW_MEMORY"
         ApplicationExitInfo.REASON_CRASH -> "CRASH"
@@ -336,14 +336,14 @@ object Diagnostics {
         ApplicationExitInfo.REASON_ANR -> "ANR"
         ApplicationExitInfo.REASON_SIGNALED -> "SIGNALED"
         ApplicationExitInfo.REASON_EXIT_SELF -> "EXIT_SELF"
-        ApplicationExitInfo.REASON_OTHER -> "OTHER (thường là ROM tự dọn)"
+        ApplicationExitInfo.REASON_OTHER -> "OTHER (通常是 ROM 自动清理)"
         ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> "EXCESSIVE_RESOURCE_USAGE"
         ApplicationExitInfo.REASON_DEPENDENCY_DIED -> "DEPENDENCY_DIED"
         ApplicationExitInfo.REASON_PERMISSION_CHANGE -> "PERMISSION_CHANGE"
         ApplicationExitInfo.REASON_INITIALIZATION_FAILURE -> "INITIALIZATION_FAILURE"
         ApplicationExitInfo.REASON_FREEZER -> "FREEZER"
         ApplicationExitInfo.REASON_PACKAGE_STATE_CHANGE -> "PACKAGE_STATE_CHANGE"
-        ApplicationExitInfo.REASON_PACKAGE_UPDATED -> "PACKAGE_UPDATED (cài bản mới)"
+        ApplicationExitInfo.REASON_PACKAGE_UPDATED -> "PACKAGE_UPDATED (安装新版本)"
         else -> "reason=$reason"
     }
 }

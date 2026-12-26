@@ -192,21 +192,21 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 val dst = when (mode) {
                     ActionMode.GOOGLE_CTS -> "Google · Circle to Search"
                     ActionMode.GOOGLE_APP -> "Google"
-                    ActionMode.GEMINI_SCREEN -> "Gemini · Hỏi màn hình"
+                    ActionMode.GEMINI_SCREEN -> "Gemini · 询问屏幕"
                     ActionMode.GEMINI_VOICE -> "Gemini"
                     ActionMode.DEFAULT -> active.target.displayName
                 }
                 AttemptLog.record(
                     com.aikeybridge.diagnostics.Attempt(
                         at = at,
-                        flow = if (kind == "voice") "${active.profile.assistantName} → $dst" else "Nút → $dst",
+                        flow = if (kind == "voice") "${active.profile.assistantName} → $dst" else "按键 → $dst",
                         ok = true,
                         durationMs = SCRIPT_FLOW_MS,
-                        detail = "script nền · ${if (kind == "voice") "khẩu lệnh" else "nút"}",
+                        detail = "后台脚本 · ${if (kind == "voice") "语音指令" else "按键"}",
                     ),
                 )
             }
-            Diagnostics.info("script", "Nhập ${lines.size} lượt từ script nền.")
+            Diagnostics.info("script", "从后台脚本导入 ${lines.size} 条。")
         }
     }
 
@@ -233,7 +233,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun startScript(autoLockDevMode: Boolean = false) {
         val content = scriptContent() ?: run {
-            _message.value = "${config.value.profile.displayName} chưa có mẫu cửa sổ cho script nền. Hãy bấm Dò trợ lý."
+            _message.value = "${config.value.profile.displayName} 还没有后台脚本的窗口样本。请点击探测助手。"
             return
         }
         if (_script.value.busy) return
@@ -254,7 +254,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 refreshPermissions()
                 if (!connected && !_permissions.value.shizukuGranted) {
                     _script.update { it.copy(busy = false) }
-                    _message.value = "Chưa kết nối được Engine hoặc Shizuku. Hãy ghép nối 6 số Gỡ lỗi không dây hoặc bật ứng dụng Shizuku."
+                    _message.value = "无法连接 Engine 或 Shizuku。请使用无线调试的 6 位配对码进行配对，或启动 Shizuku 应用。"
                     return@launch
                 }
             }
@@ -264,7 +264,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             ensureAppPrivileges(active.target.id)
             if (active.provisioning.isNotEmpty()) {
                 _setup.value = SetupUiState.from(active.provisioning, active.restore).copy(running = true)
-                Diagnostics.info("setup", "Tự chạy ${active.provisioning.size} lệnh kích hoạt trước khi bật script · ${active.flowLabel}.")
+                Diagnostics.info("setup", "开启脚本前自动运行 ${active.provisioning.size} 条激活命令 · ${active.flowLabel}。")
                 val report = Provisioner(shell, active.provisioning, active.restore).runProvisioning { step, phase, detail ->
                     _setup.update { state ->
                         state.copy(
@@ -279,8 +279,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             }
             val install = shell.exec(WatchScript.installCommand(content))
             if (!install.ok) {
-                Diagnostics.error("script", "Ghi script lỗi: ${install.output}")
-                _message.value = "Không ghi được script: ${install.output.ifBlank { "lệnh trả về ${install.exitCode}" }}"
+                Diagnostics.error("script", "写入脚本失败：${install.output}")
+                _message.value = "无法写入脚本：${install.output.ifBlank { "命令返回 ${install.exitCode}" }}"
                 _script.update { it.copy(busy = false) }
                 return@launch
             }
@@ -299,7 +299,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             if (running && autoLockDevMode) {
                 PermissionsReader.lockDeveloperModeFromApp(app)
                 shell.exec(EngineDaemonMain.LOCK_DEV_MODE_CMD)
-                Diagnostics.success("script", "Đã tự động tắt Tùy chọn nhà phát triển & Gỡ lỗi để dùng app ngân hàng / VNeID.")
+                Diagnostics.success("script", "已自动关闭开发者选项和调试，以便使用银行应用 / VNeID。")
             }
 
             _script.value = ScriptStatus(
@@ -312,15 +312,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             Diagnostics.log(
                 if (running) Diagnostics.Level.SUCCESS else Diagnostics.Level.ERROR,
                 "script",
-                if (running) "Script nền đang chạy (${WatchScript.PATH})." else "Script nền không chạy được.",
+                if (running) "后台脚本正在运行（${WatchScript.PATH}）。" else "后台脚本无法运行。",
             )
             _message.value = when {
                 running && autoLockDevMode ->
-                    "Đã bật Script nền và tắt Gỡ lỗi / Tùy chọn nhà phát triển! Dùng ứng dụng ngân hàng & VNeID bình thường."
+                    "已开启后台脚本并关闭调试 / 开发者选项！可正常使用银行应用和 VNeID。"
                 running ->
-                    "Script nền đang chạy. Hãy bấm “Tắt Gỡ lỗi ngay” ở Bước 3 để dùng ứng dụng ngân hàng — script vẫn chạy."
+                    "后台脚本正在运行。请在第 3 步点击“立即关闭调试”以使用银行应用——脚本仍会继续运行。"
                 else ->
-                    "Script không chạy được — xem Nhật ký."
+                    "脚本无法运行——请查看日志。"
             }
         }
     }
@@ -358,7 +358,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             val pid = status.stdout.trim().lineSequence().firstOrNull()?.trim()?.substringBefore(' ').orEmpty()
             val detached = if (pid.isNotEmpty()) logScriptCgroup(pid) else null
             _script.value = ScriptStatus(running = true, busy = false, pid = pid, detachedFromAdbd = detached)
-            Diagnostics.success("script", "Đã tự động cài đặt & khởi chạy Script nền (${WatchScript.PATH}).")
+            Diagnostics.success("script", "已自动安装并启动后台脚本（${WatchScript.PATH}）。")
         }
     }
 
@@ -379,11 +379,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             delay(200)
             refreshPermissions()
             if (lockedFromApp || res.ok || (!_permissions.value.devOptionsEnabled && !_permissions.value.adbEnabled)) {
-                Diagnostics.success("security", "Đã tắt Tùy chọn nhà phát triển & Gỡ lỗi — dùng ứng dụng ngân hàng & VNeID bình thường.")
-                _message.value = "Đã bật Script nền và tắt Tùy chọn nhà phát triển / Gỡ lỗi! Dùng ứng dụng ngân hàng & VNeID bình thường."
+                Diagnostics.success("security", "已关闭开发者选项和调试——可正常使用银行应用和 VNeID。")
+                _message.value = "已开启后台脚本并关闭开发者选项 / 调试！可正常使用银行应用和 VNeID。"
             } else {
                 Intents.openDeveloperSettings(app)
-                _message.value = "Hãy gạt tắt công tắc Tùy chọn nhà phát triển ở đầu trang."
+                _message.value = "请关闭页面顶部的开发者选项开关。"
             }
         }
     }
@@ -400,7 +400,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 shell.exec(EngineDaemonMain.bootstrapCommand(app))
                 if (_script.value.running != true) ensureWatchScriptStartedQuietly()
                 refreshPermissions()
-                _message.value = "Đã kết nối Engine nội bộ (UID 2000) trong RAM!"
+                _message.value = "已在内存中连接内置引擎（UID 2000）！"
                 return@launch
             }
             val ok = BuiltInWirelessAdb.connectAndBootstrapDaemon(app)
@@ -409,7 +409,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             }
             refreshPermissions()
             if (ok) {
-                _message.value = "Đã kết nối Engine nội bộ qua Gỡ lỗi không dây!"
+                _message.value = "已通过无线调试连接内置引擎！"
             } else {
                 startWirelessPairing()
             }
@@ -428,7 +428,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 settingsRepository.setShellBackend(ShellBackend.AUTO)
             }
             refreshPermissions()
-            _message.value = "Shizuku đã cấp quyền & sẵn sàng chạy lệnh!"
+            _message.value = "Shizuku 已授权，可以执行命令！"
             return
         }
         if (shizukuRawRunning) {
@@ -436,21 +436,21 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 settingsRepository.setShellBackend(ShellBackend.AUTO)
             }
             runCatching { Shizuku.requestPermission(SHIZUKU_REQUEST_CODE) }
-                .onFailure { _message.value = "Không gửi được yêu cầu quyền Shizuku: ${it.message}" }
+                .onFailure { _message.value = "无法发送 Shizuku 权限请求：${it.message}" }
             return
         }
         Intents.openShizuku(app)
         _message.value = if (_permissions.value.shizukuAppInstalled) {
-            "Hãy mở Shizuku → bấm Start (Gỡ lỗi không dây), sau đó quay lại AI Key Bridge."
+            "请打开 Shizuku → 点击 Start（无线调试），然后返回 AI Key Bridge。"
         } else {
-            "Hãy cài đặt ứng dụng Shizuku, bấm Start rồi quay lại AI Key Bridge."
+            "请安装 Shizuku 应用，点击 Start 后返回 AI Key Bridge。"
         }
     }
 
     fun startWirelessPairing() {
         BuiltInWirelessAdb.startPairingFlow(app)
         Intents.openWirelessDebuggingSettings(app)
-        _message.value = "Mở Gỡ lỗi không dây → Ghép nối thiết bị bằng mã ghép nối, rồi nhập 6 số vào thanh thông báo."
+        _message.value = "打开无线调试 → 使用配对码配对设备，然后在通知栏输入 6 位数字。"
     }
 
     fun stopWirelessPairing() {
@@ -473,17 +473,17 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private suspend fun logScriptCgroup(pid: String): Boolean? {
         val result = shell.exec(WatchScript.cgroupCommand(pid))
         if (!result.ok || result.stdout.isBlank()) {
-            Diagnostics.warn("script", "Không đọc được cgroup của script (pid $pid): ${result.output}")
+            Diagnostics.warn("script", "无法读取脚本的 cgroup（pid $pid）：${result.output}")
             return null
         }
         val groups = WatchScript.processGroups(result.stdout)
         return if (groups.isEmpty()) {
-            Diagnostics.success("script", "Script đã ra nhóm gốc · tắt Gỡ lỗi không làm script dừng.")
+            Diagnostics.success("script", "脚本已进入根组 · 关闭调试不会让脚本停止。")
             true
         } else {
             Diagnostics.info(
                 "script",
-                "Script đang chạy trong nhóm ${groups.joinToString()}.",
+                "脚本正在组 ${groups.joinToString()} 中运行。",
             )
             false
         }
@@ -493,7 +493,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         scriptManuallyStopped = true
         refreshPermissions()
         if (!_permissions.value.shizukuGranted) {
-            _message.value = "Cần Shizuku để tắt script. Hoặc khởi động lại máy."
+            _message.value = "需要 Shizuku 才能关闭脚本。或者重启手机。"
             return
         }
         viewModelScope.launch {
@@ -509,8 +509,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             delay(300)
             val status = shell.exec(WatchScript.statusCommand())
             _script.value = ScriptStatus(running = status.stdout.isNotBlank(), busy = false)
-            Diagnostics.info("script", "Đã tắt script nền.")
-            _message.value = "Đã tắt script nền."
+            Diagnostics.info("script", "已关闭后台脚本。")
+            _message.value = "已关闭后台脚本。"
         }
     }
     private var logSnifferJob: Job? = null
@@ -664,22 +664,22 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun setShellBackend(backend: ShellBackend) {
         settingsRepository.setShellBackend(backend)
         refreshPermissions()
-        _message.value = "Công cụ chạy lệnh: ${backend.label}."
+        _message.value = "命令执行工具：${backend.label}。"
     }
 
     fun setVoiceAction(mode: ActionMode) {
         settingsRepository.setVoiceAction(mode)
-        syncRunningScriptIfNeeded(announce = "Khẩu lệnh: ${mode.title}")
+        syncRunningScriptIfNeeded(announce = "语音指令：${mode.title}")
     }
 
     fun setButtonAction(mode: ActionMode) {
         settingsRepository.setButtonAction(mode)
-        syncRunningScriptIfNeeded(announce = "Nút cứng: ${mode.title}")
+        syncRunningScriptIfNeeded(announce = "实体键：${mode.title}")
     }
 
     fun setShortcutAction(mode: ActionMode) {
         settingsRepository.setShortcutAction(mode)
-        _message.value = "Lối tắt Gọi AI: ${mode.title}."
+        _message.value = "“唤起 AI”快捷方式：${mode.title}。"
     }
 
     fun setManualAutostart(value: Boolean) {
@@ -691,11 +691,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         settingsRepository.setProfileOverride(id)
         if (!announce) return
         val name = when (id) {
-            null -> "tự nhận diện"
-            OemProfile.GENERIC_ID -> "hãng khác"
+            null -> "自动识别"
+            OemProfile.GENERIC_ID -> "其他厂商"
             else -> catalog.profile(id)?.displayName ?: id
         }
-        _message.value = "Đã chuyển profile: $name. Chạy lại Kích hoạt nếu đổi hãng."
+        _message.value = "已切换配置：$name。若更换厂商，请重新运行激活。"
     }
 
     fun selectTarget(id: String) {
@@ -713,9 +713,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 if (install.ok) {
                     shell.exec(WatchScript.stopCommand())
                     shell.exec(WatchScript.startCommand())
-                    Diagnostics.info("script", "Đã tự cập nhật Script nền theo tùy chọn mới.")
+                    Diagnostics.info("script", "已根据新选项自动更新后台脚本。")
                     if (announce != null) {
-                        _message.value = "$announce · đã cập nhật Script nền."
+                        _message.value = "$announce · 已更新后台脚本。"
                     }
                     return@launch
                 }
@@ -728,7 +728,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun selectCustomTarget(entry: AppEntry) {
         settingsRepository.setTarget(AssistantTarget.CUSTOM, entry.packageName, entry.label)
-        _message.value = "Đích mới: ${entry.label}. App này không tự bật Micro."
+        _message.value = "新目标：${entry.label}。此应用不会自动开启麦克风。"
     }
 
     fun nudgeDismissDelay(deltaMs: Long) {
@@ -746,7 +746,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun resetTuning() {
         settingsRepository.setDismissDelay(null)
         settingsRepository.setMicTimeout(null)
-        _message.value = "Đã trả độ trễ và timeout về mặc định của profile."
+        _message.value = "已将延迟和超时恢复为配置默认值。"
     }
 
     fun loadApps() {
@@ -768,12 +768,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun startSniffer() {
         refreshPermissions()
         if (!_permissions.value.shizukuGranted && (!_permissions.value.accessibility || !serviceConnected.value)) {
-            _message.value = "Cần cấp quyền Shizuku trước khi dò cửa sổ."
+            _message.value = "探测窗口前需要先授予 Shizuku 权限。"
             return
         }
         snifferJob?.cancel()
         Sniffer.start(SNIFF_WINDOW_MS)
-        Diagnostics.info("sniff", "Bắt đầu dò cửa sổ trong ${SNIFF_WINDOW_MS / 1000}s.")
+        Diagnostics.info("sniff", "开始探测窗口，持续 ${SNIFF_WINDOW_MS / 1000} 秒。")
         snifferJob = viewModelScope.launch {
             if (_permissions.value.shizukuGranted) {
                 shell.exec("logcat -b events -c")
@@ -786,7 +786,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 delay(SNIFF_WINDOW_MS)
             }
             if (isActive) Sniffer.stop()
-            Diagnostics.info("sniff", "Dò xong · ${Sniffer.state.value.candidates.size} cửa sổ.")
+            Diagnostics.info("sniff", "探测完成 · ${Sniffer.state.value.candidates.size} 个窗口。")
         }
     }
 
@@ -816,8 +816,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun saveTrigger(candidate: Sniffer.Candidate) {
         settingsRepository.addCustomTrigger(CustomTrigger(candidate.packageName, candidate.className))
-        Diagnostics.success("sniff", "Lưu trigger ${candidate.packageName}/${candidate.className}")
-        _message.value = "Đã lưu cửa sổ vào Script nền. Bấm Bật lại script để áp dụng."
+        Diagnostics.success("sniff", "保存触发器 ${candidate.packageName}/${candidate.className}")
+        _message.value = "已将窗口保存到后台脚本。点击“重新开启脚本”以应用。"
     }
 
     fun removeTrigger(trigger: CustomTrigger) {
@@ -830,16 +830,16 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         refreshPermissions()
         if (announce) {
             _message.value = when (mode) {
-                UsageMode.ONE_TIME -> "Đã chuyển sang Cấu hình một lần — không cần Trợ năng."
-                UsageMode.SCRIPT -> "Đã chuyển sang Script nền — bật script trong màn Script nền."
-                UsageMode.FULL -> "Đã chuyển sang Đầy đủ — cần bật Trợ năng."
+                UsageMode.ONE_TIME -> "已切换到一次配置——无需无障碍。"
+                UsageMode.SCRIPT -> "已切换到后台脚本——请在后台脚本页面开启脚本。"
+                UsageMode.FULL -> "已切换到完整模式——需要开启无障碍。"
             }
         }
     }
 
     fun setHardwareMode(mode: HardwareMode) {
         if (settingsRepository.state.value.hardwareMode != mode) {
-            _message.value = if (mode == HardwareMode.LOGCAT) "Nút cứng: chế độ B (đọc event log)." else "Nút cứng: chế độ A (bắt cửa sổ)."
+            _message.value = if (mode == HardwareMode.LOGCAT) "实体键：模式 B（读取事件日志）。" else "实体键：模式 A（捕获窗口）。"
         }
         settingsRepository.setHardwareMode(mode)
         refreshPermissions()
@@ -851,11 +851,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         refreshPermissions()
         if (_permissions.value.readLogs) {
             LogStatus.permissionChanged()
-            _message.value = "Đã có quyền READ_LOGS."
+            _message.value = "已获得 READ_LOGS 权限。"
             return
         }
         if (!_permissions.value.shizukuGranted) {
-            _message.value = "Cần Shizuku để tự cấp. Hoặc chạy trên máy tính: $readLogsCommand"
+            _message.value = "需要 Shizuku 才能自动授予。或在电脑上运行：$readLogsCommand"
             return
         }
         viewModelScope.launch {
@@ -866,12 +866,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             Diagnostics.log(
                 if (ok) Diagnostics.Level.SUCCESS else Diagnostics.Level.ERROR,
                 "logcat",
-                if (ok) "Đã cấp READ_LOGS qua Shizuku." else "pm grant READ_LOGS lỗi: ${result.output}",
+                if (ok) "已通过 Shizuku 授予 READ_LOGS。" else "pm grant READ_LOGS 出错：${result.output}",
             )
             _message.value = if (ok) {
-                "Đã cấp READ_LOGS. Nếu Android hỏi quyền truy cập log, chọn Cho phép."
+                "已授予 READ_LOGS。如果 Android 询问日志访问权限，请选择“允许”。"
             } else {
-                "Không cấp được READ_LOGS: ${result.output.ifBlank { "lệnh trả về ${result.exitCode}" }}"
+                "无法授予 READ_LOGS：${result.output.ifBlank { "命令返回 ${result.exitCode}" }}"
             }
         }
     }
@@ -880,11 +880,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         refreshPermissions()
         when {
             !_permissions.value.shizukuGranted && !_permissions.value.readLogs ->
-                _message.value = "Cần cấp quyền Shizuku hoặc READ_LOGS trước khi dò log."
+                _message.value = "探测日志前需要授予 Shizuku 权限或 READ_LOGS。"
             else -> {
                 logSnifferJob?.cancel()
                 LogSniffer.start(SNIFF_WINDOW_MS)
-                Diagnostics.info("sniff", "Bắt đầu dò event log trong ${SNIFF_WINDOW_MS / 1000}s.")
+                Diagnostics.info("sniff", "开始探测事件日志，持续 ${SNIFF_WINDOW_MS / 1000} 秒。")
                 logSnifferJob = viewModelScope.launch {
                     if (_permissions.value.shizukuGranted) {
                         LogStatus.set(com.aikeybridge.service.LogAccess.SYSTEM)
@@ -910,8 +910,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun saveLogPattern(line: LogSniffer.Line) {
         settingsRepository.addLogPattern(line.key)
-        Diagnostics.success("sniff", "Lưu mẫu log: ${line.key}")
-        _message.value = "Đã lưu mẫu log vào Script nền. Bấm Bật lại script để áp dụng."
+        Diagnostics.success("sniff", "保存日志样本：${line.key}")
+        _message.value = "已将日志样本保存到后台脚本。点击“重新开启脚本”以应用。"
     }
 
     fun removeLogPattern(pattern: String) {
@@ -927,7 +927,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
         if (backend == ShellBackend.BUILTIN) {
             if (snapshot.engineDaemonRunning) {
-                _message.value = "Engine nội bộ (UID 2000) đã kết nối sẵn sàng!"
+                _message.value = "内置引擎（UID 2000）已连接并准备就绪！"
             } else {
                 connectBuiltInEngine()
             }
@@ -940,11 +940,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (snapshot.shizukuPermissionGranted || snapshot.engineDaemonRunning) {
             _message.value = when {
                 snapshot.shizukuPermissionGranted && snapshot.engineDaemonRunning ->
-                    "Cả Shizuku và Engine nội bộ đều đã sẵn sàng!"
+                    "Shizuku 和内置引擎均已就绪！"
                 snapshot.shizukuPermissionGranted ->
-                    "Shizuku đã cấp quyền & sẵn sàng!"
+                    "Shizuku 已授权并就绪！"
                 else ->
-                    "Engine nội bộ (UID 2000) đã kết nối sẵn sàng!"
+                    "内置引擎（UID 2000）已连接并准备就绪！"
             }
             return
         }
@@ -963,9 +963,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 }
                 refreshPermissions()
             }
-            _message.value = "Đã cấp quyền Shizuku & sẵn sàng chạy ${_setup.value.steps.size} lệnh."
+            _message.value = "已授予 Shizuku 权限，准备执行 ${_setup.value.steps.size} 条命令。"
         } else {
-            _message.value = "Bạn đã từ chối quyền Shizuku."
+            _message.value = "你拒绝了 Shizuku 权限。"
         }
     }
 
@@ -976,7 +976,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val active = config.value
         if (active.provisioning.isEmpty()) {
             settingsRepository.setProvisionedFingerprint(device.fingerprint)
-            _message.value = "${active.target.displayName} không cần lệnh shell nào."
+            _message.value = "${active.target.displayName} 不需要任何 shell 命令。"
             return
         }
 
@@ -993,13 +993,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 refreshPermissions()
                 if (!_permissions.value.shizukuGranted) {
                     _setup.update { it.copy(running = false) }
-                    _message.value = "Chưa kết nối được Engine hoặc Shizuku. Hãy ghép nối 6 số Gỡ lỗi không dây hoặc bật ứng dụng Shizuku."
+                    _message.value = "无法连接 Engine 或 Shizuku。请使用无线调试的 6 位配对码进行配对，或启动 Shizuku 应用。"
                     return@launch
                 }
             }
             shell.exec(EngineDaemonMain.bootstrapCommand(app))
             ensureAppPrivileges(active.target.id)
-            Diagnostics.info("setup", "Bắt đầu chạy ${active.provisioning.size} lệnh · ${active.flowLabel}.")
+            Diagnostics.info("setup", "开始执行 ${active.provisioning.size} 条命令 · ${active.flowLabel}。")
 
             val report = Provisioner(shell, active.provisioning, active.restore).runProvisioning { step, phase, detail ->
                 _setup.update { state ->
@@ -1015,7 +1015,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             Diagnostics.log(
                 if (report.ok) Diagnostics.Level.SUCCESS else Diagnostics.Level.WARN,
                 "setup",
-                "Kết quả ${report.passed}/${report.total} bước.",
+                "结果：${report.passed}/${report.total} 步。",
             )
             if (report.passed > 0) settingsRepository.setProvisionedFingerprint(device.fingerprint)
             if (_script.value.running != true) {
@@ -1023,9 +1023,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             }
             refreshPermissions()
             _message.value = if (report.ok) {
-                "Đã xác minh đủ ${report.total} bước. Gọi ${active.profile.assistantName} để thử."
+                "已验证全部 ${report.total} 步。试着唤起 ${active.profile.assistantName}。"
             } else {
-                "Còn ${report.total - report.passed} bước chưa hoàn tất — xem chi tiết."
+                "还有 ${report.total - report.passed} 步未完成——查看详情。"
             }
         }
     }
@@ -1035,7 +1035,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         scriptManuallyStopped = true
         vivoQueryJob?.cancel()
         if (!_permissions.value.shizukuGranted) {
-            _message.value = "Cần cấp quyền Shizuku trước khi khôi phục."
+            _message.value = "恢复前需要先授予 Shizuku 权限。"
             return
         }
         val active = config.value
@@ -1048,7 +1048,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     restoreSteps = state.restoreSteps.map { it.copy(status = StepStatus.PENDING, message = "") },
                 )
             }
-            Diagnostics.info("restore", "Bắt đầu khôi phục mặc định.")
+            Diagnostics.info("restore", "开始恢复默认设置。")
 
             val report: ProvisionReport =
                 Provisioner(shell, active.provisioning, active.restore).runRestore { step, phase, detail ->
@@ -1066,9 +1066,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             settingsRepository.setProvisionedFingerprint(null)
             refreshPermissions()
             _message.value = if (report.ok) {
-                "Đã khôi phục. Chọn lại ${active.profile.assistantName} trong cài đặt trợ lý."
+                "已恢复。请在助手设置中重新选择 ${active.profile.assistantName}。"
             } else {
-                "Khôi phục xong một phần — kiểm tra các bước lỗi trong nhật ký."
+                "恢复部分完成——请查看日志中失败的步骤。"
             }
         }
     }
@@ -1080,10 +1080,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val saved = settingsRepository.state.value.provisionedFingerprint
         val snapshot = _permissions.value
         _message.value = when {
-            saved == null -> "Chưa kích hoạt lần nào trên máy này."
-            saved != device.fingerprint -> "ROM đã cập nhật từ lần kích hoạt trước — nên chạy lại Kích hoạt & vá lỗi."
-            !snapshot.assistantOk -> "ROM không đổi, nhưng trợ lý mặc định đã bị đặt lại. Chạy lại kích hoạt."
-            else -> "ROM không đổi, cấu hình vẫn còn."
+            saved == null -> "此设备尚未激活过。"
+            saved != device.fingerprint -> "ROM 自上次激活后已更新——建议重新运行激活和修复。"
+            !snapshot.assistantOk -> "ROM 未变，但默认助手已被重置。请重新运行激活。"
+            else -> "ROM 未变，配置仍然保留。"
         }
     }
 
@@ -1093,58 +1093,58 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val active = config.value
         Diagnostics.info(
             "diag",
-            "Thiết bị: ${device.manufacturer} ${device.model} · Android ${device.androidRelease} (API ${device.sdk})",
+            "设备：${device.manufacturer} ${device.model} · Android ${device.androidRelease}（API ${device.sdk}）",
         )
         Diagnostics.info(
             "diag",
-            "Profile: ${active.profile.id}${if (active.manualProfile) " (chọn tay)" else ""} · đích ${active.target.id}",
+            "配置：${active.profile.id}${if (active.manualProfile) "（手动选择）" else ""} · 目标 ${active.target.id}",
         )
         Diagnostics.log(
             if (snapshot.accessibility) Diagnostics.Level.SUCCESS else Diagnostics.Level.ERROR,
             "diag",
-            "Trợ năng: ${if (snapshot.accessibility) "đã bật" else "chưa bật"}",
+            "无障碍：${if (snapshot.accessibility) "已开启" else "未开启"}",
         )
         if (active.target.shellKeyevent != null) {
             Diagnostics.info(
                 "diag",
-                "Lớp phủ nổi: ${when {
-                    !snapshot.assistantDefault -> "tắt (Google chưa là trợ lý mặc định) · dùng app"
-                    !snapshot.shizukuGranted -> "tắt (chưa có Shizuku) · dùng app"
-                    else -> "bật"
+                "悬浮层：${when {
+                    !snapshot.assistantDefault -> "关闭（Google 尚未设为默认助手）· 使用应用"
+                    !snapshot.shizukuGranted -> "关闭（没有 Shizuku）· 使用应用"
+                    else -> "开启"
                 }}",
             )
         }
         Diagnostics.info(
             "diag",
-            "Nút cứng: chế độ ${if (settings.value.hardwareMode == HardwareMode.LOGCAT) "B (event log)" else "A (cửa sổ)"}" +
-                " · READ_LOGS ${if (snapshot.readLogs) "đã cấp" else "chưa cấp"}",
+            "实体键：模式 ${if (settings.value.hardwareMode == HardwareMode.LOGCAT) "B（事件日志）" else "A（窗口）"}" +
+                " · READ_LOGS ${if (snapshot.readLogs) "已授予" else "未授予"}",
         )
         Diagnostics.log(
             if (snapshot.nativeAssistantInstalled || active.profile.isGeneric) Diagnostics.Level.INFO else Diagnostics.Level.WARN,
             "diag",
-            "Trợ lý gốc (${active.profile.assistantName}): ${if (snapshot.nativeAssistantInstalled) "có trên máy" else "không thấy gói"}",
+            "原厂助手（${active.profile.assistantName}）：${if (snapshot.nativeAssistantInstalled) "已有" else "未找到安装包"}",
         )
         Diagnostics.log(
             if (snapshot.batteryUnrestricted) Diagnostics.Level.SUCCESS else Diagnostics.Level.WARN,
             "diag",
-            "Pin: ${if (snapshot.batteryUnrestricted) "không bị tối ưu" else "đang bị tối ưu"}",
+            "电池：${if (snapshot.batteryUnrestricted) "不受优化限制" else "正在受优化限制"}",
         )
         Diagnostics.log(
             if (snapshot.shizukuGranted) Diagnostics.Level.SUCCESS else Diagnostics.Level.INFO,
             "diag",
-            "Shizuku: ${when {
-                snapshot.shizukuGranted -> "đã cấp quyền"
-                snapshot.shizukuRunning -> "đang chạy, chưa cấp quyền"
-                snapshot.shizukuInstalled -> "đã cài, chưa chạy"
-                else -> "chưa cài"
+            "Shizuku：${when {
+                snapshot.shizukuGranted -> "已授权"
+                snapshot.shizukuRunning -> "运行中，未授权"
+                snapshot.shizukuInstalled -> "已安装，未运行"
+                else -> "未安装"
             }}",
         )
         Diagnostics.log(
             if (snapshot.targetInstalled) Diagnostics.Level.SUCCESS else Diagnostics.Level.ERROR,
             "diag",
-            "${active.target.displayName}: ${if (snapshot.targetInstalled) "đã cài" else "chưa cài"}",
+            "${active.target.displayName}：${if (snapshot.targetInstalled) "已安装" else "未安装"}",
         )
-        if (announce) _message.value = "Đã chạy chẩn đoán và ghi vào nhật ký."
+        if (announce) _message.value = "已运行诊断并写入日志。"
     }
 
     fun exportLogs() {
@@ -1153,9 +1153,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         refreshPermissions()
         val snapshot = _permissions.value
         _message.value = if (snapshot.shizukuGranted) {
-            "Đang gom log hệ thống qua Shizuku…"
+            "正在通过 Shizuku 收集系统日志…"
         } else {
-            "Đang đóng gói log chẩn đoán…"
+            "正在打包诊断日志…"
         }
         viewModelScope.launch {
             try {
@@ -1176,8 +1176,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 }
                 _exportFile.value = file
             } catch (throwable: Throwable) {
-                Diagnostics.error("export", "Xuất log lỗi: ${throwable.message ?: throwable}")
-                _message.value = "Không tạo được file log: ${throwable.message ?: throwable.javaClass.simpleName}"
+                Diagnostics.error("export", "导出错误日志：${throwable.message ?: throwable}")
+                _message.value = "无法创建日志文件：${throwable.message ?: throwable.javaClass.simpleName}"
             } finally {
                 exporting = false
             }
@@ -1188,9 +1188,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private suspend fun collectShellReport(): Diagnostics.ShellReport {
         val probe = shell.exec("id")
         if (probe.exitCode == -1) {
-            Diagnostics.warn("export", "Bỏ qua log hệ thống vì Shizuku lỗi: ${probe.output}")
+            Diagnostics.warn("export", "因 Shizuku 出错，跳过系统日志：${probe.output}")
             return Diagnostics.ShellReport(
-                sections = listOf("Shizuku shell" to "Không chạy được lệnh qua Shizuku: ${probe.output}"),
+                sections = listOf("Shizuku shell" to "无法通过 Shizuku 执行命令：${probe.output}"),
                 logcatGz = null,
                 logcatText = null,
             )
@@ -1198,37 +1198,37 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val pkg = app.packageName
         val active = config.value
         val commands = buildList {
-            add("Trợ năng" to "settings get secure accessibility_enabled; settings get secure enabled_accessibility_services")
-            add("Trợ lý mặc định" to "settings get secure assistant; settings get secure voice_interaction_service; cmd role get-role-holders android.app.role.ASSISTANT")
-            add("Gói $pkg" to "dumpsys package $pkg | grep -E 'versionName|lastUpdateTime|stopped=|enabled=|READ_LOGS|WRITE_SECURE'")
+            add("无障碍" to "settings get secure accessibility_enabled; settings get secure enabled_accessibility_services")
+            add("默认助手" to "settings get secure assistant; settings get secure voice_interaction_service; cmd role get-role-holders android.app.role.ASSISTANT")
+            add("应用包 $pkg" to "dumpsys package $pkg | grep -E 'versionName|lastUpdateTime|stopped=|enabled=|READ_LOGS|WRITE_SECURE'")
             add("Appops $pkg" to "cmd appops get $pkg")
             add("Whitelist pin" to "dumpsys deviceidle whitelist | grep -iE '$pkg|vivo.agent|copilot|googlequicksearchbox|bard'")
-            add("Tiến trình liên quan" to "ps -A -o PID,USER,NAME | grep -iE 'aikeybridge|shizuku|vivo.agent|copilot|bard|googlequicksearch'")
+            add("相关进程" to "ps -A -o PID,USER,NAME | grep -iE 'aikeybridge|shizuku|vivo.agent|copilot|bard|googlequicksearch'")
             add(
-                "Gỡ lỗi" to "echo dev=\$(settings get global development_settings_enabled) " +
+                "调试" to "echo dev=\$(settings get global development_settings_enabled) " +
                     "adb=\$(settings get global adb_enabled) adb_wifi=\$(settings get global adb_wifi_enabled) " +
                     "adbd=\$(getprop init.svc.adbd)",
             )
             // Tiến trình còn trong nhóm uid_X/pid_Y của adbd sẽ chết khi tắt Gỡ lỗi.
             add(
-                "Cgroup script nền / Shizuku" to "ps -A -o PID,ARGS | grep -E '[a]kb-gemini.sh|[s]hizuku_server' | " +
+                "后台脚本 / Shizuku 的 Cgroup" to "ps -A -o PID,ARGS | grep -E '[a]kb-gemini.sh|[s]hizuku_server' | " +
                     "while read pid rest; do echo \"== \$pid \$rest\"; cat /proc/\$pid/cgroup; done; " +
                     "ls -l ${WatchScript.ESCAPE_CGROUPS.split(' ').joinToString(" ") { "$it/cgroup.procs" }}",
             )
             add("Shell & adbd" to "ps -A -o PID,PPID,USER,LABEL,ARGS | grep -E '^ *[0-9]+ +[0-9]+ +shell |[a]dbd'; " +
                 "for p in \$(pidof adbd); do echo \"== adbd \$p\"; cat /proc/\$p/cgroup 2>&1; done")
-            add("Hệ thống shell" to "id; getenforce; uname -a; toybox --version; echo '-- cgroup của shell service'; cat /proc/self/cgroup")
-            add("Cây cgroup" to "mount | grep cgroup; ls -ld /sys/fs/cgroup/uid_0 /sys/fs/cgroup/uid_2000 2>&1")
+            add("shell 系统" to "id; getenforce; uname -a; toybox --version; echo '-- cgroup của shell service'; cat /proc/self/cgroup")
+            add("cgroup 树" to "mount | grep cgroup; ls -ld /sys/fs/cgroup/uid_0 /sys/fs/cgroup/uid_2000 2>&1")
             add("File script" to "ls -l /data/local/tmp; echo '-- ${WatchScript.PATH}'; cat ${WatchScript.PATH}")
             add("dumpsys adb" to "dumpsys adb")
-            add("Nguồn / màn hình" to "dumpsys power | grep -E 'mWakefulness=|mIsPowered=|mBatteryLevel=|mDeviceIdleMode='")
-            add("Cửa sổ trợ lý đang mở" to "dumpsys window windows | grep -iE 'Window\\{.*(copilot|vivo.agent|bard|googlequicksearchbox)'")
+            add("来源 / 屏幕" to "dumpsys power | grep -E 'mWakefulness=|mIsPowered=|mBatteryLevel=|mDeviceIdleMode='")
+            add("当前打开的助手窗口" to "dumpsys window windows | grep -iE 'Window\\{.*(copilot|vivo.agent|bard|googlequicksearchbox)'")
             add("Exit-info Shizuku" to "dumpsys activity exit-info moe.shizuku.privileged.api | head -80")
             active.profile.assistantPackages.forEach { native ->
                 add("Exit-info $native" to "dumpsys activity exit-info $native | head -60")
             }
             add("Deviceidle whitelist" to "dumpsys deviceidle whitelist")
-            active.provisioning.forEach { add("Kiểm tra: ${it.title}" to it.verify) }
+            active.provisioning.forEach { add("检查：${it.title}" to it.verify) }
             add("dumpsys accessibility" to "dumpsys accessibility")
             add("getprop" to "getprop")
             // Bỏ các khoá định danh (android_id, tên máy, địa chỉ Bluetooth, token, tài khoản).
@@ -1239,7 +1239,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val sections = mutableListOf<Pair<String, String>>()
         for ((title, command) in commands) {
             val result = shell.exec(command)
-            sections += title to "$ $command\n${result.output.ifBlank { "(trống, exit ${result.exitCode})" }}"
+            sections += title to "$ $command\n${result.output.ifBlank { "（空，退出码 ${result.exitCode}）" }}"
             if (result.exitCode == -1) break
         }
         // Log toàn máy ~2MB vượt giới hạn binder, nên nén gzip + base64 bên shell rồi giải nén ở đây.
@@ -1260,7 +1260,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun clearLogs() {
         Diagnostics.clear()
-        _message.value = "Đã xoá nhật ký và lịch sử lượt chạy trên máy."
+        _message.value = "已清除本机日志和运行历史。"
     }
 
     fun showMessage(text: String) {

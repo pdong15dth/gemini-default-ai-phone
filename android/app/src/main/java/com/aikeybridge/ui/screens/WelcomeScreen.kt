@@ -57,7 +57,7 @@ fun WelcomeScreen(
 ) {
     val profile = config.profile
     val target = config.target
-    val headline = profile.wakePhrase?.let { "Hô “$it”." } ?: "Gọi ${profile.assistantName}."
+    val headline = profile.wakePhrase?.let { "喊“$it”。" } ?: "唤起 ${profile.assistantName}。"
 
     BoxWithConstraints(modifier.fillMaxSize()) {
         Column(
@@ -87,7 +87,7 @@ fun WelcomeScreen(
                 Gap(34.dp)
                 BodyText(headline, 42.sp, TextMain, weight = FontWeight.Bold, letterSpacing = (-1.6).sp, lineHeight = 46.sp)
                 BodyText(
-                    "${target.displayName} trả lời.",
+                    "${target.displayName} 回答。",
                     42.sp,
                     Accent,
                     weight = FontWeight.Bold,
@@ -96,9 +96,9 @@ fun WelcomeScreen(
                 )
                 Gap(14.dp)
                 BodyText(
-                    "Thay ${profile.assistantName} của ROM bằng ${target.displayName}" +
-                        (if (target.voiceUi != null) ", tự bấm Micro." else ".") +
-                        " Không root, không cần máy tính.",
+                    "把 ROM 的 ${profile.assistantName} 替换为 ${target.displayName}" +
+                        (if (target.voiceUi != null) "，自动点击麦克风。" else ".") +
+                        "无需 root，无需电脑。",
                     14.5.sp,
                     Muted,
                     lineHeight = 21.sp,
@@ -107,13 +107,13 @@ fun WelcomeScreen(
 
             Column {
                 Gap(28.dp)
-                Eyebrow("Luồng chạy")
+                Eyebrow("运行流程")
                 Gap(4.dp)
                 val steps = buildList {
-                    add("Bắt cửa sổ ${profile.assistantName}" to "50 ms")
-                    add("Đóng panel, nhả audio" to "${config.dismissDelayMs} ms")
-                    add("Mở ${target.displayName}" to "400 ms")
-                    if (target.voiceUi != null) add("Tự bật Micro" to "250 ms")
+                    add("捕获 ${profile.assistantName} 窗口" to "50 ms")
+                    add("关闭面板，释放音频" to "${config.dismissDelayMs} ms")
+                    add("打开 ${target.displayName}" to "400 ms")
+                    if (target.voiceUi != null) add("自动开启麦克风" to "250 ms")
                 }
                 steps.forEachIndexed { index, (text, time) ->
                     Row(
@@ -132,7 +132,7 @@ fun WelcomeScreen(
 
                 Gap(22.dp)
                 Panel {
-                    DetectRow(R.drawable.lc_smartphone, "Thiết bị", device.displayName, TextDim)
+                    DetectRow(R.drawable.lc_smartphone, "设备", device.displayName, TextDim)
                     DetectRow(
                         R.drawable.lc_package,
                         "ROM",
@@ -146,8 +146,8 @@ fun WelcomeScreen(
                         R.drawable.lc_badge_check,
                         "Profile",
                         when {
-                            profile.isGeneric -> "chưa có · tự dò được"
-                            profile.verified -> "${profile.oem} · có sẵn"
+                            profile.isGeneric -> "暂无 · 可自动探测"
+                            profile.verified -> "${profile.oem} · 已内置"
                             else -> "${profile.oem} · beta"
                         },
                         if (profile.isGeneric || !profile.verified) Warn else Accent,
@@ -157,7 +157,7 @@ fun WelcomeScreen(
 
                 Gap(24.dp)
                 PrimaryCta(
-                    text = "Bắt đầu · 4 bước",
+                    text = "开始 · 4 步",
                     onClick = onStart,
                     modifier = Modifier.fillMaxWidth(),
                     trailingIcon = R.drawable.lc_arrow_right,

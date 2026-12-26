@@ -6,18 +6,21 @@
   "display_name": "Honor / Huawei",
   "assistant_name": "YOYO / Celia",
   "verified": false,
-  "match": ["honor", "huawei"],
+  "match": [
+    "honor",
+    "huawei"
+  ],
   "assistant_packages": [
     "com.hihonor.magicvoice",
     "com.huawei.vassistant"
   ],
   "cooldown_ms": 1600,
   "dismiss_delay_ms": 450,
-  "autostart_hint": "Trình quản lý điện thoại → Khởi chạy ứng dụng → AI Key Bridge → Quản lý thủ công, bật cả 3 mục.",
+  "autostart_hint": "手机管家 → 应用启动 → AI Key Bridge → 手动管理，三项全部开启。",
   "triggers": [
     {
       "id": "yoyo_honor",
-      "label": "YOYO / nhấn giữ nút nguồn",
+      "label": "YOYO / 长按电源键",
       "package": "com.hihonor.magicvoice",
       "class_regex": ".*(VoiceAssistant|Magicvoice|FloatWindow|Panel).*"
     },

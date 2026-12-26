@@ -30,7 +30,7 @@ class AssistantAccessibilityService : AccessibilityService() {
             .onFailure { Diagnostics.error("profile", it.message ?: it.toString()) }
             .getOrNull()
         if (source == null) {
-            Diagnostics.error("service", "Không tải được profile — service sẽ không chuyển hướng.")
+            Diagnostics.error("service", "无法加载配置 — 服务将不会重定向。")
             RuntimeStatus.setConnected(false)
             return
         }
@@ -42,7 +42,7 @@ class AssistantAccessibilityService : AccessibilityService() {
         val config = source.current()
         Diagnostics.info(
             "service",
-            "Đã kết nối · ${config.profile.displayName} → ${config.target.displayName} · ${config.triggers.size} trigger",
+            "已连接 · ${config.profile.displayName} → ${config.target.displayName} · ${config.triggers.size} 个触发器",
         )
 
         val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -62,11 +62,11 @@ class AssistantAccessibilityService : AccessibilityService() {
                     !LogStatus.hasReadLogs(this@AssistantAccessibilityService) -> {
                         logWatcher.stop()
                         LogStatus.set(LogAccess.NO_PERMISSION)
-                        Diagnostics.warn("logcat", "Chế độ B cần quyền READ_LOGS — cấp qua Shizuku hoặc ADB.")
+                        Diagnostics.warn("logcat", "模式 B 需要 READ_LOGS 权限 — 请通过 Shizuku 或 ADB 授予。")
                     }
                     else -> {
                         logWatcher.start(serviceScope)
-                        Diagnostics.info("logcat", "Bắt đầu đọc event log.")
+                        Diagnostics.info("logcat", "开始读取事件日志。")
                     }
                 }
             }
@@ -90,13 +90,13 @@ class AssistantAccessibilityService : AccessibilityService() {
 
     override fun onUnbind(intent: Intent?): Boolean {
         shutdown()
-        Diagnostics.warn("service", "Đã ngắt kết nối.")
+        Diagnostics.warn("service", "已断开连接。")
         return super.onUnbind(intent)
     }
 
     override fun onDestroy() {
         shutdown()
-        Diagnostics.warn("service", "Đã dừng.")
+        Diagnostics.warn("service", "已停止。")
         super.onDestroy()
     }
 

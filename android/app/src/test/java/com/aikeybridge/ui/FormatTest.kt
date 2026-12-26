@@ -15,10 +15,10 @@ class FormatTest {
 
     @Test
     fun relativeTime() {
-        assertEquals("vừa xong", Format.relative(1_000, 30_000))
-        assertEquals("2 phút trước", Format.relative(0, 125_000))
-        assertEquals("3 giờ trước", Format.relative(0, 3 * 3_600_000L + 5))
-        assertEquals("2 ngày trước", Format.relative(0, 49 * 3_600_000L))
+        assertEquals("刚刚", Format.relative(1_000, 30_000))
+        assertEquals("2 分钟前", Format.relative(0, 125_000))
+        assertEquals("3 小时前", Format.relative(0, 3 * 3_600_000L + 5))
+        assertEquals("2 天前", Format.relative(0, 49 * 3_600_000L))
     }
 
     @Test
@@ -45,11 +45,11 @@ class FormatTest {
             ),
         )
         assertEquals(
-            "role assistant" to "bỏ Google",
+            "role assistant" to "移除 Google",
             Format.shortCommand("cmd role remove-role-holder android.app.role.ASSISTANT com.google.android.googlequicksearchbox"),
         )
         assertEquals(
-            "locale ai.copilot" to "xoá locale riêng",
+            "locale ai.copilot" to "清除独立语言设置",
             Format.shortCommand("cmd locale set-app-locales com.vivo.ai.copilot --locales \"\""),
         )
         assertEquals(

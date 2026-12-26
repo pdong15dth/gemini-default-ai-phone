@@ -103,34 +103,34 @@ fun HardwareScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(start = 24.dp, end = 24.dp, top = 14.dp, bottom = 16.dp),
         ) {
-            ScreenTitle("Nút cứng → AI", size = 26.sp)
+            ScreenTitle("实体键 → AI", size = 26.sp)
             Gap(10.dp)
             BodyText(
-                "Chế độ A: đặt nút thành “mở ${config.profile.assistantName}”, app bắt cửa sổ đó. " +
-                    "Chế độ B: đặt nút thành “không hành động”, app đọc event log để biết bạn vừa bấm — " +
-                    "không còn thấy ${config.profile.assistantName} nháy lên.",
+                "模式 A：把按键设为“打开 ${config.profile.assistantName}”，由应用捕获该窗口。 " +
+                    "模式 B：把按键设为“不执行任何操作”，应用读取事件日志来判断你刚刚按了键 —— " +
+                    "不再看到 ${config.profile.assistantName} 闪过。",
                 13.5.sp,
                 Muted,
                 lineHeight = 20.sp,
             )
             Gap(18.dp)
             Segmented(
-                options = listOf(SegmentOption("A · bắt cửa sổ"), SegmentOption("B · đọc event log")),
+                options = listOf(SegmentOption("A · 捕获窗口"), SegmentOption("B · 读取事件日志")),
                 selected = if (modeB) 1 else 0,
                 onSelect = { onSetMode(if (it == 1) HardwareMode.LOGCAT else HardwareMode.WINDOW) },
             )
 
-            SectionLabel("Quyền đọc log", Modifier.padding(top = 12.dp))
+            SectionLabel("日志读取权限", Modifier.padding(top = 12.dp))
             Panel {
                 NavRow(
                     title = "READ_LOGS",
                     subtitle = when {
-                        permissions.readLogs -> "đã cấp"
-                        permissions.shizukuGranted -> "chạm để cấp qua Shizuku"
-                        else -> "cần Shizuku hoặc ADB · chạm để copy lệnh"
+                        permissions.readLogs -> "已授予"
+                        permissions.shizukuGranted -> "点按通过 Shizuku 授予"
+                        else -> "需要 Shizuku 或 ADB · 点按复制命令"
                     },
                     subColor = if (permissions.readLogs) Accent else TextFaint,
-                    trailing = if (permissions.readLogs) null else "cấp",
+                    trailing = if (permissions.readLogs) null else "授予",
                     trailingColor = Accent,
                     onClick = when {
                         permissions.readLogs -> null
@@ -139,19 +139,19 @@ fun HardwareScreen(
                             {
                                 context.getSystemService(ClipboardManager::class.java)
                                     ?.setPrimaryClip(ClipData.newPlainText("READ_LOGS", readLogsCommand))
-                                onMessage("Đã copy: $readLogsCommand")
+                                onMessage("已复制：$readLogsCommand")
                             }
                         }
                     },
                 )
                 NavRow(
-                    title = "Truy cập log hệ thống",
+                    title = "访问系统日志",
                     subtitle = when (logAccess) {
-                        LogAccess.OFF -> if (modeB) "đang chờ service" else "chỉ chạy ở chế độ B hoặc khi dò"
-                        LogAccess.NO_PERMISSION -> "chưa có READ_LOGS"
-                        LogAccess.WAITING -> "đang mở logcat…"
-                        LogAccess.OWN_ONLY -> "chỉ thấy log của app — Android đang chặn"
-                        LogAccess.SYSTEM -> "đọc được log hệ thống"
+                        LogAccess.OFF -> if (modeB) "正在等待服务" else "仅在模式 B 或探测时运行"
+                        LogAccess.NO_PERMISSION -> "尚无 READ_LOGS"
+                        LogAccess.WAITING -> "正在打开 logcat…"
+                        LogAccess.OWN_ONLY -> "只能看到本应用的日志——被 Android 拦截了"
+                        LogAccess.SYSTEM -> "可读取系统日志"
                     },
                     subColor = when (logAccess) {
                         LogAccess.SYSTEM -> Accent
@@ -164,8 +164,8 @@ fun HardwareScreen(
             }
             if (logAccess == LogAccess.OWN_ONLY) {
                 BodyText(
-                    "Android 13+ có thể hiện hộp thoại “Cho phép truy cập tất cả nhật ký thiết bị”. Chọn Cho phép. " +
-                        "Nếu đã lỡ chọn Không, tắt rồi bật lại Trợ năng của app.",
+                    "Android 13+ 可能弹出对话框“允许访问所有设备日志”。请选择“允许”。" +
+                        "如果不小心选了“不允许”，请关闭后重新开启本应用的无障碍。",
                     11.sp,
                     Warn,
                     Modifier.padding(start = 2.dp, top = 8.dp),
@@ -173,12 +173,12 @@ fun HardwareScreen(
                 )
             }
 
-            SectionLabel("Mẫu log của nút", Modifier.padding(top = 12.dp))
+            SectionLabel("按键日志样本", Modifier.padding(top = 12.dp))
             Panel {
                 val builtIn = config.logTriggers.filterNot { it.custom }
                 if (builtIn.isEmpty() && settings.customLogPatterns.isEmpty()) {
                     BodyText(
-                        "${config.profile.displayName} chưa có mẫu log. Dò log để thêm.",
+                        "${config.profile.displayName} 暂无日志样本。探测日志以添加。",
                         12.sp,
                         TextFaint,
                         Modifier.padding(vertical = 14.dp),
@@ -193,7 +193,7 @@ fun HardwareScreen(
                 }
                 settings.customLogPatterns.forEachIndexed { index, pattern ->
                     PatternRow(
-                        title = "Tự dò",
+                        title = "自动探测",
                         pattern = pattern,
                         divider = index != settings.customLogPatterns.lastIndex,
                         onRemove = { onRemove(pattern) },
@@ -203,7 +203,7 @@ fun HardwareScreen(
 
             if (sniff.active || sniff.lines.isNotEmpty()) {
                 SectionLabel(
-                    if (sniff.active) "Đang dò · ${(remainingMs + 999) / 1000}s" else "Kết quả dò · ${sniff.lines.size} dòng",
+                    if (sniff.active) "正在探测 · ${(remainingMs + 999) / 1000}秒" else "探测结果 · ${sniff.lines.size} 行",
                     Modifier.padding(top = 12.dp),
                 )
                 if (sniff.active) {
@@ -226,7 +226,7 @@ fun HardwareScreen(
                 Panel {
                     if (sniff.lines.isEmpty()) {
                         BodyText(
-                            "Bấm nút cứng ngay bây giờ…",
+                            "现在按下实体键…",
                             12.sp,
                             TextFaint,
                             Modifier.padding(vertical = 14.dp),
@@ -245,12 +245,12 @@ fun HardwareScreen(
                         ) {
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 MonoText(line.sample, 9.5.sp, TextBody, maxLines = 3)
-                                MonoText("${line.hits} lần", 8.5.sp, TextFaint)
+                                MonoText("${line.hits} 次", 8.5.sp, TextFaint)
                             }
                             if (isSaved) {
                                 LucideIcon(R.drawable.lc_check, Accent, 14.dp)
                             } else {
-                                MonoText("lưu", 9.5.sp, TextLabel)
+                                MonoText("保存", 9.5.sp, TextLabel)
                             }
                         }
                     }
@@ -258,7 +258,7 @@ fun HardwareScreen(
             }
             Gap(10.dp)
             BodyText(
-                "Chế độ B tốn pin hơn một chút vì phải đọc log liên tục. Nếu chế độ A chạy ổn, cứ dùng A.",
+                "模式 B 因为要持续读取日志，会稍微耗电。如果模式 A 运行正常，就用 A。",
                 11.sp,
                 TextFaint,
                 Modifier.padding(horizontal = 2.dp),
@@ -272,10 +272,10 @@ fun HardwareScreen(
         ) {
             val canSniff = permissions.shizukuGranted || permissions.readLogs
             if (!canSniff) {
-                MonoText("Cần cấp quyền Shizuku hoặc READ_LOGS để dò log.", 9.5.sp, TextDim, Modifier.padding(start = 2.dp, bottom = 10.dp))
+                MonoText("需要授予 Shizuku 或 READ_LOGS 权限才能探测日志。", 9.5.sp, TextDim, Modifier.padding(start = 2.dp, bottom = 10.dp))
             }
             PrimaryCta(
-                text = if (sniff.active) "Dừng dò" else "Dò log trong ${AppViewModel.SNIFF_WINDOW_MS / 1000} giây",
+                text = if (sniff.active) "停止探测" else "在 ${AppViewModel.SNIFF_WINDOW_MS / 1000} 秒内探测日志",
                 onClick = if (sniff.active) onStopSniff else onStartSniff,
                 leadingIcon = if (sniff.active) R.drawable.lc_x else R.drawable.lc_scan_search,
                 enabled = canSniff || sniff.active,
@@ -300,7 +300,7 @@ private fun PatternRow(title: String, pattern: String, divider: Boolean, onRemov
             MonoText(pattern, 9.sp, TextFaint, maxLines = 3)
         }
         if (onRemove != null) {
-            CircleButton(R.drawable.lc_trash_2, "Xoá mẫu", onRemove, tint = TextDim, iconSize = 14.dp)
+            CircleButton(R.drawable.lc_trash_2, "删除样本", onRemove, tint = TextDim, iconSize = 14.dp)
         }
     }
 }

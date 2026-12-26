@@ -4,7 +4,7 @@
   "oem": "vivo",
   "os": "OriginOS",
   "display_name": "Vivo / iQOO",
-  "assistant_name": "Tiểu V",
+  "assistant_name": "小V",
   "wake_phrase": "Hi Jovi",
   "verified": true,
   "match": [
@@ -17,11 +17,11 @@
   ],
   "cooldown_ms": 1600,
   "dismiss_delay_ms": 500,
-  "autostart_hint": "i Quản lý → Quản lý ứng dụng → Tự khởi chạy → bật AI Key Bridge.",
+  "autostart_hint": "i管家 → 应用管理 → 自启动 → 开启 AI Key Bridge。",
   "triggers": [
     {
       "id": "vivo_copilot",
-      "label": "Hi Jovi / nút AI",
+      "label": "Hi Jovi / AI 键",
       "package": "com.vivo.ai.copilot",
       "class_regex": ".*CopilotPanelWindow.*"
     }
@@ -29,7 +29,7 @@
   "log_triggers": [
     {
       "id": "vivo_action_button",
-      "label": "Nút tắt Jovi",
+      "label": "Jovi 快捷键",
       "pattern": "ACTION_BUTTON_TO_START_FUNCTIONS"
     }
   ],
@@ -40,50 +40,50 @@
   "provisioning": [
     {
       "id": "jovi_background",
-      "title": "Cho Tiểu V chạy nền",
-      "detail": "Giữ khả năng nghe “Hi Jovi” của trợ lý gốc.",
+      "title": "允许小V后台运行",
+      "detail": "保留原厂助手“Hi Jovi”的语音唤醒能力。",
       "command": "cmd appops set com.vivo.agent RUN_IN_BACKGROUND allow",
       "verify": "cmd appops get com.vivo.agent RUN_IN_BACKGROUND",
       "expect": "allow",
-      "hint": "Máy không có com.vivo.agent thì bỏ qua bước này."
+      "hint": "设备上没有 com.vivo.agent 时跳过此步骤。"
     },
     {
       "id": "jovi_any_background",
-      "title": "Cho Tiểu V chạy nền liên tục",
-      "detail": "Mở thêm RUN_ANY_IN_BACKGROUND nếu ROM yêu cầu.",
+      "title": "允许小V持续后台运行",
+      "detail": "如果 ROM 需要，额外开启 RUN_ANY_IN_BACKGROUND。",
       "command": "cmd appops set com.vivo.agent RUN_ANY_IN_BACKGROUND allow",
       "verify": "cmd appops get com.vivo.agent RUN_ANY_IN_BACKGROUND",
       "expect": "allow",
-      "hint": "Máy không có com.vivo.agent thì bỏ qua bước này."
+      "hint": "设备上没有 com.vivo.agent 时跳过此步骤。"
     },
     {
       "id": "locale",
-      "title": "Vá crash locale tiếng Việt",
-      "detail": "Chỉ đổi locale riêng của Tiểu V sang en-US, máy vẫn giữ tiếng Việt.",
+      "title": "修复越南语区域设置崩溃",
+      "detail": "仅将小V的独立语言设为 en-US，系统语言保持不变。",
       "command": "cmd locale set-app-locales com.vivo.ai.copilot --locales en-US",
       "verify": "cmd locale get-app-locales com.vivo.ai.copilot",
       "expect": "en-US",
-      "hint": "Android 12 trở xuống không có lệnh này: mở Cài đặt → Ứng dụng → Tiểu V → Ngôn ngữ → English."
+      "hint": "Android 12 及以下没有此命令：打开 设置 → 应用 → 小V → 语言 → English。"
     }
   ],
   "restore": [
     {
       "id": "restore_jovi_background",
-      "title": "Trả appops chạy nền của Tiểu V",
+      "title": "恢复小V的后台运行 appops",
       "command": "cmd appops reset com.vivo.agent RUN_IN_BACKGROUND",
-      "hint": "Bỏ qua nếu máy không có com.vivo.agent."
+      "hint": "设备上没有 com.vivo.agent 时跳过。"
     },
     {
       "id": "restore_jovi_any_background",
-      "title": "Trả appops chạy nền liên tục của Tiểu V",
+      "title": "恢复小V的持续后台运行 appops",
       "command": "cmd appops reset com.vivo.agent RUN_ANY_IN_BACKGROUND",
-      "hint": "Bỏ qua nếu máy không có com.vivo.agent."
+      "hint": "设备上没有 com.vivo.agent 时跳过。"
     },
     {
       "id": "restore_locale",
-      "title": "Bỏ locale en-US của Tiểu V",
+      "title": "移除小V的 en-US 语言设置",
       "command": "cmd locale set-app-locales com.vivo.ai.copilot --locales \"\"",
-      "hint": "--locales \"\" xoá locale riêng, Tiểu V theo lại ngôn ngữ của máy."
+      "hint": "--locales \"\" 会清除独立语言设置，小V恢复跟随系统语言。"
     }
   ]
 }

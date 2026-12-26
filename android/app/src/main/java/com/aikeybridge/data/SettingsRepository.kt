@@ -32,9 +32,9 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK }
  * - BUILTIN: Ưu tiên dùng Engine nội bộ (ghép nối 6 số Gỡ lỗi không dây, không cần cài Shizuku).
  */
 enum class ShellBackend(val label: String) {
-    AUTO("Tự động (Cả 2)"),
+    AUTO("自动 (两者)"),
     SHIZUKU("Shizuku"),
-    BUILTIN("Engine nội bộ"),
+    BUILTIN("内置引擎"),
 }
 
 /**
@@ -50,11 +50,11 @@ enum class ActionMode(
     val subtitle: String,
     val shortLabel: String,
 ) {
-    DEFAULT("Theo đích đến chung", "dùng Đích đến & Tự bật Micro đã chọn", "Mặc định"),
-    GEMINI_VOICE("Gemini · Nghe giọng nói", "mở lớp phủ Gemini và tự bật Micro", "Gemini Voice"),
-    GEMINI_SCREEN("Gemini · Hỏi màn hình", "mở lớp phủ Gemini, không tự bật Micro", "Gemini Màn hình"),
-    GOOGLE_CTS("Google · Circle to Search", "khoanh tròn tìm kiếm hoặc dịch màn hình", "Circle to Search"),
-    GOOGLE_APP("Google · Mở ứng dụng", "mở thẳng ứng dụng Google", "App Google"),
+    DEFAULT("按通用目标", "使用已选定的目标和自动开启麦克风", "默认"),
+    GEMINI_VOICE("Gemini · 语音聆听", "打开 Gemini 浮层并自动开启麦克风", "Gemini Voice"),
+    GEMINI_SCREEN("Gemini · 询问屏幕", "打开 Gemini 浮层，不自动开启麦克风", "Gemini 屏幕"),
+    GOOGLE_CTS("Google · Circle to Search", "圈选搜索或翻译屏幕", "Circle to Search"),
+    GOOGLE_APP("Google · 打开应用", "直接打开 Google 应用", "App Google"),
 }
 
 data class AppSettings(

@@ -120,7 +120,7 @@ fun ModesScreen(
     val wakeLabel = config.profile.wakePhrase?.let { "“$it”" } ?: config.profile.assistantName
 
     Column(modifier.fillMaxSize()) {
-        TabHeader("Hành vi & Phím tắt", "Tùy chỉnh AI")
+        TabHeader("行为与快捷键", "自定义 AI")
 
         Column(
             Modifier
@@ -129,9 +129,9 @@ fun ModesScreen(
                 .padding(start = 24.dp, end = 24.dp, top = 10.dp, bottom = 28.dp),
         ) {
             // 1. KHI GỌI AI SẼ MỞ GÌ?
-            SectionLabel("Khi gọi AI sẽ mở gì?")
+            SectionLabel("唤起 AI 时会打开什么？")
             BodyText(
-                "Chọn hành động riêng cho từng thao tác. Chạm vào từng dòng để đổi kiểu gọi.",
+                "为每种操作单独选择行为。点击每一行可更改唤起方式。",
                 12.5.sp,
                 Muted,
                 Modifier.padding(bottom = 10.dp),
@@ -140,21 +140,21 @@ fun ModesScreen(
             Panel {
                 ActionSlotRow(
                     icon = R.drawable.lc_mic,
-                    title = "Khẩu lệnh ($wakeLabel)",
+                    title = "语音指令（$wakeLabel）",
                     subtitle = actionModeSummary(settings.voiceAction, config.voiceAction, target.displayName),
                     highlighted = settings.voiceAction != ActionMode.DEFAULT,
                     onClick = { editingActionSlot = SLOT_VOICE },
                 )
                 ActionSlotRow(
                     icon = R.drawable.lc_sparkles,
-                    title = "Nút cứng / Phím cạnh AI",
+                    title = "实体键 / AI 侧键",
                     subtitle = actionModeSummary(settings.buttonAction, config.buttonAction, target.displayName),
                     highlighted = settings.buttonAction != ActionMode.DEFAULT,
                     onClick = { editingActionSlot = SLOT_BUTTON },
                 )
                 ActionSlotRow(
                     icon = R.drawable.lc_rocket,
-                    title = "Lối tắt “Gọi AI” & Cử chỉ",
+                    title = "“唤起 AI”快捷方式与手势",
                     subtitle = actionModeSummary(settings.shortcutAction, config.shortcutAction, target.displayName),
                     highlighted = settings.shortcutAction != ActionMode.DEFAULT,
                     onClick = { editingActionSlot = SLOT_SHORTCUT },
@@ -164,7 +164,7 @@ fun ModesScreen(
             Gap(8.dp)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlineCta(
-                    text = "Cài đặt Giọng nói",
+                    text = "语音设置",
                     icon = R.drawable.lc_mic,
                     iconTint = TextBody,
                     onClick = { Intents.openVoiceWakeSettings(context) },
@@ -173,7 +173,7 @@ fun ModesScreen(
                     radius = 12.dp,
                 )
                 OutlineCta(
-                    text = "Cài đặt Nút AI",
+                    text = "AI 键设置",
                     icon = R.drawable.lc_sparkles,
                     iconTint = TextBody,
                     onClick = { Intents.openSmartKey(context) },
@@ -184,7 +184,7 @@ fun ModesScreen(
             }
 
             // 2. ỨNG DỤNG AI MẶC ĐỊNH & TƯƠNG TÁC
-            SectionLabel("Ứng dụng AI mặc định", Modifier.padding(top = 14.dp))
+            SectionLabel("默认 AI 应用", Modifier.padding(top = 14.dp))
             Panel {
                 targets.forEach { item ->
                     TargetRow(
@@ -203,8 +203,8 @@ fun ModesScreen(
                 val customSelected = target.id == AssistantTarget.CUSTOM
                 TargetRow(
                     icon = R.drawable.lc_app_window,
-                    name = if (customSelected) target.displayName else "Ứng dụng khác",
-                    subtitle = if (customSelected) "${target.launchLabel} · chạm để đổi" else "chọn app bất kỳ trên máy",
+                    name = if (customSelected) target.displayName else "其他应用",
+                    subtitle = if (customSelected) "${target.launchLabel} · 点击更改" else "选择手机上的任意应用",
                     selected = customSelected,
                     beta = false,
                     divider = false,
@@ -213,7 +213,7 @@ fun ModesScreen(
             }
             if (target.id != AssistantTarget.GEMINI && !permissions.targetInstalled) {
                 MonoText(
-                    "Chưa cài ${target.displayName} trên máy này.",
+                    "本机尚未安装 ${target.displayName}。",
                     9.5.sp,
                     Danger,
                     Modifier.padding(start = 2.dp, top = 8.dp),
@@ -223,11 +223,11 @@ fun ModesScreen(
             Gap(10.dp)
             Panel {
                 ToggleRow(
-                    title = "Tự động bật Micro",
+                    title = "自动开启麦克风",
                     subtitle = if (target.voiceUi != null) {
-                        "Tự bật nghe ngay khi ${target.displayName} mở lên"
+                        "${target.displayName} 启动后自动开启聆听"
                     } else {
-                        "${target.displayName} không hỗ trợ tự bật Micro"
+                        "${target.displayName} 不支持自动开启麦克风"
                     },
                     checked = settings.autoMic && target.voiceUi != null,
                     onCheckedChange = onToggleAutoMic,
@@ -235,8 +235,8 @@ fun ModesScreen(
                     icon = R.drawable.lc_mic,
                 )
                 ToggleRow(
-                    title = "Cho phép trên màn hình khóa",
-                    subtitle = "Gọi trợ lý ngay cả khi chưa mở khóa máy",
+                    title = "允许在锁屏上使用",
+                    subtitle = "无需解锁即可唤起助手",
                     checked = settings.lockScreen,
                     onCheckedChange = onToggleLockScreen,
                     icon = R.drawable.lc_lock_keyhole,
@@ -245,11 +245,11 @@ fun ModesScreen(
             }
 
             // 3. PHÍM TẮT NHANH & CHẠM MẶT LƯNG (Hợp nhất từ ShortcutsScreen)
-            SectionLabel("Chạm mặt lưng & Lối tắt nhanh", Modifier.padding(top = 14.dp))
+            SectionLabel("轻敲背面与快捷启动", Modifier.padding(top = 14.dp))
             Panel {
                 ToggleRow(
-                    title = "Hiện “Gọi AI” trong danh sách app",
-                    subtitle = "Dùng cho Chạm mặt lưng & Khởi chạy nhanh",
+                    title = "在应用列表中显示“唤起 AI”",
+                    subtitle = "用于轻敲背面与快捷启动",
                     checked = aliasOn,
                     onCheckedChange = {
                         Intents.setLaunchAlias(context, it)
@@ -258,25 +258,25 @@ fun ModesScreen(
                 )
                 if (vivo) {
                     NavRow(
-                        title = "Gán vào Chạm mặt lưng",
-                        subtitle = "Cài đặt → Chạm mặt lưng → Mở ứng dụng → Gọi AI",
-                        trailing = "mở ↗",
+                        title = "绑定到轻敲背面",
+                        subtitle = "设置 → 轻敲背面 → 打开应用 → 唤起 AI",
+                        trailing = "打开 ↗",
                         trailingColor = Accent,
                         onClick = { Intents.openBackTap(context) },
                     )
                     NavRow(
-                        title = "Khởi chạy nhanh khi tắt màn hình",
-                        subtitle = "Giữ nút Giảm âm lượng → Mở ứng dụng → Gọi AI",
-                        trailing = "mở ↗",
+                        title = "息屏时快捷启动",
+                        subtitle = "长按音量减键 → 打开应用 → 唤起 AI",
+                        trailing = "打开 ↗",
                         trailingColor = Accent,
                         onClick = { Intents.openQuickLaunch(context) },
                         divider = false,
                     )
                 } else {
                     NavRow(
-                        title = "Cài đặt phím tắt & cử chỉ của máy",
-                        subtitle = "Gán phím cạnh hoặc chạm mặt lưng → Mở ứng dụng “Gọi AI”",
-                        trailing = "mở ↗",
+                        title = "系统快捷键与手势设置",
+                        subtitle = "将侧键或轻敲背面 → 打开应用“唤起 AI”",
+                        trailing = "打开 ↗",
                         trailingColor = Accent,
                         onClick = { Intents.openSmartKey(context) },
                         divider = false,
@@ -286,7 +286,7 @@ fun ModesScreen(
             Gap(8.dp)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlineCta(
-                    text = "Thử Gọi AI",
+                    text = "试一下唤起 AI",
                     icon = R.drawable.lc_rocket,
                     iconTint = Accent,
                     onClick = {
@@ -299,7 +299,7 @@ fun ModesScreen(
                     radius = 12.dp,
                 )
                 OutlineCta(
-                    text = "Thử Khoanh tròn",
+                    text = "试一下圈选",
                     icon = R.drawable.lc_scan_search,
                     iconTint = Accent,
                     onClick = {
@@ -316,23 +316,23 @@ fun ModesScreen(
             }
 
             // 4. NHẬN DIỆN MÁY & DÒ CỬA SỔ
-            SectionLabel("Nhận diện máy & Cửa sổ trợ lý", Modifier.padding(top = 14.dp))
+            SectionLabel("机型识别与助手窗口", Modifier.padding(top = 14.dp))
             Panel {
                 NavRow(
-                    title = "Hãng điện thoại (Profile ROM)",
+                    title = "手机品牌（ROM 配置）",
                     subtitle = "${config.profile.displayName} · ${config.profile.os} · " +
-                        if (config.manualProfile) "đã chọn tay" else "tự nhận diện",
-                    trailing = "đổi hãng",
+                        if (config.manualProfile) "已手动选择" else "自动识别",
+                    trailing = "更换品牌",
                     onClick = onOpenProfiles,
                 )
                 NavRow(
-                    title = "Dò cửa sổ trợ lý gốc (${config.profile.assistantName})",
+                    title = "探测原厂助手窗口（${config.profile.assistantName}）",
                     subtitle = if (settings.customTriggers.isNotEmpty()) {
-                        "Đang dùng ${config.triggers.size} mẫu cửa sổ (${settings.customTriggers.size} tự dò)"
+                        "正在使用 ${config.triggers.size} 个窗口样本（${settings.customTriggers.size} 个自动探测）"
                     } else {
-                        "Tự bắt cửa sổ khi bấm nút AI hoặc khẩu lệnh"
+                        "按 AI 键或语音指令时自动捕获窗口"
                     },
-                    trailing = "dò 8s",
+                    trailing = "探测 8s",
                     trailingColor = Accent,
                     onClick = onOpenTriggers,
                     divider = false,
@@ -354,8 +354,8 @@ fun ModesScreen(
             ) {
                 LucideIcon(R.drawable.lc_sliders_horizontal, TextDim, 15.dp)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    BodyText("Tinh chỉnh kỹ thuật nâng cao", 13.5.sp, TextMain, weight = FontWeight.Medium)
-                    MonoText("Độ trễ đóng trợ lý, chờ Micro & chế độ nút cứng", 9.sp, TextFaint)
+                    BodyText("高级技术微调", 13.5.sp, TextMain, weight = FontWeight.Medium)
+                    MonoText("关闭助手延迟、麦克风等待与实体键模式", 9.sp, TextFaint)
                 }
                 LucideIcon(
                     if (showAdvanced) R.drawable.lc_chevron_down else R.drawable.lc_chevron_right,
@@ -369,8 +369,8 @@ fun ModesScreen(
                     val modeB = settings.hardwareMode == HardwareMode.LOGCAT
                     Panel {
                         TuneRow(
-                            title = "Độ trễ sau khi đóng trợ lý gốc",
-                            subtitle = "Chờ nhả micro trước khi mở AI mới",
+                            title = "关闭原厂助手后的延迟",
+                            subtitle = "打开新 AI 前等待麦克风释放",
                             value = "${config.dismissDelayMs} ms",
                             onMinus = { onNudgeDismiss(-DISMISS_STEP) },
                             onPlus = { onNudgeDismiss(DISMISS_STEP) },
@@ -378,8 +378,8 @@ fun ModesScreen(
                             plusEnabled = config.dismissDelayMs < ConfigResolver.MAX_DISMISS_DELAY,
                         )
                         TuneRow(
-                            title = "Thời gian chờ mở ${if (target.voiceUi != null) "Micro" else "ứng dụng"}",
-                            subtitle = "Tự bỏ qua nếu ${target.displayName} mở chậm",
+                            title = "打开 ${if (target.voiceUi != null) "麦克风" else "应用"} 的等待时间",
+                            subtitle = "若 ${target.displayName} 启动较慢则自动跳过",
                             value = "${config.micTimeoutMs} ms",
                             onMinus = { onNudgeMicTimeout(-MIC_STEP) },
                             onPlus = { onNudgeMicTimeout(MIC_STEP) },
@@ -388,32 +388,32 @@ fun ModesScreen(
                         )
                         if (settings.dismissDelayMs != null || settings.micTimeoutMs != null) {
                             NavRow(
-                                title = "Khôi phục độ trễ mặc định",
-                                subtitle = "Trả về thông số chuẩn của ${config.profile.displayName}",
-                                trailing = "đặt lại",
+                                title = "恢复默认延迟",
+                                subtitle = "恢复为 ${config.profile.displayName} 的标准参数",
+                                trailing = "重置",
                                 trailingColor = Accent,
                                 onClick = onResetTuning,
                             )
                         }
                         ToggleRow(
-                            title = "Chống trùng lặp sự kiện",
-                            subtitle = "Bỏ qua lệnh gọi trùng trong ${Format.seconds(config.cooldownMs)}",
+                            title = "防止事件重复",
+                            subtitle = "忽略 ${Format.seconds(config.cooldownMs)} 内的重复调用",
                             checked = settings.dedupe,
                             onCheckedChange = onToggleDedupe,
                         )
                         NavRow(
-                            title = "Phương thức bắt nút cứng",
-                            subtitle = if (modeB) "Chế độ B · Đọc event log" else "Chế độ A · Bắt cửa sổ (Khuyên dùng)",
-                            trailing = "cấu hình",
+                            title = "实体键捕获方式",
+                            subtitle = if (modeB) "模式 B · 读取事件日志" else "模式 A · 捕获窗口（推荐）",
+                            trailing = "配置",
                             onClick = onOpenHardware,
                         )
                         NavRow(
-                            title = "Chế độ vận hành",
+                            title = "运行模式",
                             subtitle = when (settings.usageMode) {
-                                UsageMode.ONE_TIME -> "Chỉ dùng lối tắt (Không chạy Script nền)"
-                                else -> "Script nền (Khuyên dùng · Tương thích ngân hàng)"
+                                UsageMode.ONE_TIME -> "仅用快捷方式（不运行后台脚本）"
+                                else -> "后台脚本（推荐 · 兼容银行）"
                             },
-                            trailing = "đổi",
+                            trailing = "更改",
                             onClick = { confirmUsage = true },
                             divider = false,
                         )
@@ -437,9 +437,9 @@ fun ModesScreen(
 
     editingActionSlot?.let { slot ->
         val (dialogTitle, currentMode, onSave) = when (slot) {
-            SLOT_VOICE -> Triple("Khẩu lệnh ($wakeLabel)", settings.voiceAction, onSetVoiceAction)
-            SLOT_BUTTON -> Triple("Nút cứng / Phím cạnh AI", settings.buttonAction, onSetButtonAction)
-            else -> Triple("Lối tắt “Gọi AI”", settings.shortcutAction, onSetShortcutAction)
+            SLOT_VOICE -> Triple("语音指令（$wakeLabel）", settings.voiceAction, onSetVoiceAction)
+            SLOT_BUTTON -> Triple("实体键 / AI 侧键", settings.buttonAction, onSetButtonAction)
+            else -> Triple("“唤起 AI”快捷方式", settings.shortcutAction, onSetShortcutAction)
         }
         ActionModeDialog(
             title = dialogTitle,
@@ -460,7 +460,7 @@ internal const val SLOT_SHORTCUT = "shortcut"
 internal fun actionModeSummary(raw: ActionMode, effective: ActionMode, targetName: String): String =
     if (raw == ActionMode.DEFAULT) {
         val label = if (effective == ActionMode.DEFAULT) targetName else effective.shortLabel
-        "Mặc định ($label)"
+        "默认（$label）"
     } else {
         raw.title
     }
@@ -494,7 +494,7 @@ private fun ActionSlotRow(
             )
         }
         MonoText(
-            "Đổi",
+            "更改",
             9.5.sp,
             Accent,
             Modifier
@@ -587,19 +587,19 @@ private fun UsageModeDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = Surface,
-        title = { BodyText("Chế độ vận hành", 18.sp, TextMain, weight = FontWeight.SemiBold) },
+        title = { BodyText("运行模式", 18.sp, TextMain, weight = FontWeight.SemiBold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 listOfNotNull(
                     Triple(
                         UsageMode.SCRIPT,
-                        "Script nền",
-                        "Khuyên dùng · Thay thế trợ lý gốc · Tương thích mọi app ngân hàng",
+                        "后台脚本",
+                        "推荐 · 替代原厂助手 · 兼容所有银行应用",
                     ).takeIf { scriptAvailable },
                     Triple(
                         UsageMode.ONE_TIME,
-                        "Chỉ dùng lối tắt",
-                        "Không chạy nền · Chỉ mở AI khi bấm lối tắt Gọi AI",
+                        "仅用快捷方式",
+                        "不后台运行 · 仅按下“唤起 AI”快捷方式时打开 AI",
                     ),
                 ).forEach { (mode, title, sub) ->
                     Row(
@@ -630,11 +630,11 @@ private fun UsageModeDialog(
         },
         confirmButton = {
             TextButton(onClick = { onConfirm(choice) }) {
-                BodyText("Lưu", 14.sp, Accent, weight = FontWeight.SemiBold)
+                BodyText("保存", 14.sp, Accent, weight = FontWeight.SemiBold)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { BodyText("Huỷ", 14.sp, Muted) }
+            TextButton(onClick = onDismiss) { BodyText("取消", 14.sp, Muted) }
         },
     )
 }
@@ -682,11 +682,11 @@ internal fun ActionModeDialog(
         },
         confirmButton = {
             TextButton(onClick = { onConfirm(choice) }) {
-                BodyText("Lưu", 14.sp, Accent, weight = FontWeight.SemiBold)
+                BodyText("保存", 14.sp, Accent, weight = FontWeight.SemiBold)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { BodyText("Huỷ", 14.sp, Muted) }
+            TextButton(onClick = onDismiss) { BodyText("取消", 14.sp, Muted) }
         },
     )
 }

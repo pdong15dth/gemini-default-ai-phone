@@ -11,7 +11,7 @@
       "launch": {
         "type": "package"
       },
-      "launch_label": "mở app · lớp phủ nổi nếu có Shizuku",
+      "launch_label": "打开应用 · 有 Shizuku 时使用悬浮层",
       "beta": false,
       "overlay_needs_default_assistant": true,
       "shell_keyevent": 219,
@@ -19,7 +19,7 @@
         "window": "FloatyActivity",
         "package": "com.google.android.googlequicksearchbox",
         "x": 0.686,
-        "y": 0.940
+        "y": 0.94
       },
       "voice_ui": {
         "window_wait_ms": 2200,
@@ -27,82 +27,82 @@
         "mic_view_id_regex": ".*mic.*",
         "mic_content_desc_regex": "(?i)micr[oô]|voice|nói|noi|speak|assistant|talk",
         "fallback_x": 0.686,
-        "fallback_y": 0.940
+        "fallback_y": 0.94
       },
       "provisioning": [
         {
           "id": "assistant",
-          "title": "Đặt Google làm trợ lý mặc định",
-          "detail": "Qua RoleManager (android.app.role.ASSISTANT); hệ thống tự ghi secure assistant và voice_interaction_service.",
+          "title": "将 Google 设为默认助手",
+          "detail": "通过 RoleManager（android.app.role.ASSISTANT）；系统会自动写入 secure assistant 和 voice_interaction_service。",
           "command": "cmd role remove-role-holder android.app.role.ASSISTANT com.google.android.googlequicksearchbox; cmd role add-role-holder android.app.role.ASSISTANT com.google.android.googlequicksearchbox",
           "verify": "cmd role get-role-holders android.app.role.ASSISTANT",
           "expect": "googlequicksearchbox",
-          "hint": "Cần app Google (googlequicksearchbox). Android 10+ bỏ qua settings put nếu role không khớp."
+          "hint": "需要 Google 应用（googlequicksearchbox）。Android 10+ 如果 role 不匹配会跳过 settings put。"
         },
         {
           "id": "voice_interaction",
-          "title": "Đặt voice interaction service",
-          "detail": "Cùng dịch vụ trợ lý, dùng cho keyevent 219/231.",
+          "title": "设置语音交互服务",
+          "detail": "与助手使用同一服务，用于 keyevent 219/231。",
           "command": "settings put secure voice_interaction_service com.google.android.googlequicksearchbox/com.google.android.voiceinteraction.GsaVoiceInteractionService",
           "verify": "settings get secure voice_interaction_service",
           "expect": "googlequicksearchbox",
-          "hint": "Một số ROM dùng tên dịch vụ khác; đọc lại giá trị để chắc chắn."
+          "hint": "部分 ROM 使用不同的服务名称；请回读该值确认。"
         },
         {
           "id": "screen_context",
-          "title": "Cho Gemini xem màn hình",
-          "detail": "Bật \"Dùng dữ liệu của màn hình và ứng dụng\" của trợ lý mặc định — tắt thì lớp phủ Gemini không khoanh tròn để hỏi được. Chưa từng đặt (null) nghĩa là đang bật theo mặc định.",
+          "title": "允许 Gemini 查看屏幕",
+          "detail": "开启默认助手的“使用屏幕和应用数据”——关闭后 Gemini 浮层将无法圈选提问。从未设置过（null）表示默认已开启。",
           "command": "settings put secure assist_structure_enabled 1; settings put secure assist_screenshot_enabled 1",
           "verify": "s1=$(settings get secure assist_structure_enabled) && s2=$(settings get secure assist_screenshot_enabled) && case \"$s1 $s2\" in *0*|\" \") echo off ;; *) echo on ;; esac",
           "expect": "on",
-          "hint": "Muốn tắt lại: Cài đặt → Ứng dụng mặc định → Trợ lý số → Dùng dữ liệu của màn hình và ứng dụng."
+          "hint": "如需关闭：设置 → 默认应用 → 数字助手 → 使用屏幕和应用数据。"
         },
         {
           "id": "overlay_google",
-          "title": "Cho Google hiển thị trên màn hình khóa",
-          "detail": "Cấp SYSTEM_ALERT_WINDOW bằng appops.",
+          "title": "允许 Google 显示在锁屏上",
+          "detail": "通过 appops 授予 SYSTEM_ALERT_WINDOW。",
           "command": "cmd appops set com.google.android.googlequicksearchbox SYSTEM_ALERT_WINDOW allow",
           "verify": "cmd appops get com.google.android.googlequicksearchbox SYSTEM_ALERT_WINDOW",
           "expect": "allow",
-          "hint": "Cài Google từ Play Store trước nếu bước này báo package not found."
+          "hint": "如果此步骤提示 package not found，请先从 Play 商店安装 Google。"
         },
         {
           "id": "overlay_gemini",
-          "title": "Cho Gemini hiển thị trên màn hình khóa",
-          "detail": "Cấp SYSTEM_ALERT_WINDOW cho app Gemini.",
+          "title": "允许 Gemini 显示在锁屏上",
+          "detail": "为 Gemini 应用授予 SYSTEM_ALERT_WINDOW。",
           "command": "cmd appops set com.google.android.apps.bard SYSTEM_ALERT_WINDOW allow",
           "verify": "cmd appops get com.google.android.apps.bard SYSTEM_ALERT_WINDOW",
           "expect": "allow",
-          "hint": "Cài Gemini từ Play Store trước nếu bước này báo package not found."
+          "hint": "如果此步骤提示 package not found，请先从 Play 商店安装 Gemini。"
         },
         {
           "id": "battery_whitelist",
-          "title": "Cho Google & Gemini dùng pin ngầm",
-          "detail": "Thêm Google và Gemini vào danh sách miễn tối ưu pin (deviceidle whitelist) và cấp quyền chạy nền để không bị đóng băng khi tắt màn hình.",
+          "title": "允许 Google 和 Gemini 后台耗电",
+          "detail": "将 Google 和 Gemini 加入忽略电池优化列表（deviceidle whitelist）并授予后台运行权限，避免熄屏时被冻结。",
           "command": "dumpsys deviceidle whitelist +com.google.android.googlequicksearchbox; dumpsys deviceidle whitelist +com.google.android.apps.bard; cmd appops set com.google.android.googlequicksearchbox RUN_IN_BACKGROUND allow; cmd appops set com.google.android.googlequicksearchbox RUN_ANY_IN_BACKGROUND allow; cmd appops set com.google.android.apps.bard RUN_IN_BACKGROUND allow; cmd appops set com.google.android.apps.bard RUN_ANY_IN_BACKGROUND allow",
           "verify": "dumpsys deviceidle whitelist",
           "expect": "googlequicksearchbox",
-          "hint": "Vào Cài đặt → Pin → Kiểm soát pin dưới nền → chọn Cho phép sử dụng pin ngầm cho Google và Gemini."
+          "hint": "进入 设置 → 电池 → 后台耗电管理 → 为 Google 和 Gemini 选择“允许后台耗电”。"
         }
       ],
       "restore": [
         {
           "id": "restore_assistant",
-          "title": "Bỏ Google khỏi trợ lý mặc định",
+          "title": "将 Google 从默认助手中移除",
           "command": "cmd role remove-role-holder android.app.role.ASSISTANT com.google.android.googlequicksearchbox",
-          "hint": "Sau đó chọn lại trợ lý gốc trong Cài đặt → Ứng dụng mặc định → Trợ lý số."
+          "hint": "随后在 设置 → 默认应用 → 数字助手 中重新选择原厂助手。"
         },
         {
           "id": "restore_overlay_google",
-          "title": "Trả quyền overlay của Google",
+          "title": "撤销 Google 的悬浮窗权限",
           "command": "cmd appops reset com.google.android.googlequicksearchbox SYSTEM_ALERT_WINDOW",
-          "hint": "Bỏ qua nếu app chưa cài."
+          "hint": "应用未安装时跳过。"
         },
         {
           "id": "restore_overlay_gemini",
-          "title": "Trả quyền overlay của Gemini",
+          "title": "撤销 Gemini 的悬浮窗权限",
           "command": "cmd appops reset com.google.android.apps.bard SYSTEM_ALERT_WINDOW",
-          "hint": "Bỏ qua nếu app chưa cài."
+          "hint": "应用未安装时跳过。"
         }
       ]
     },
@@ -116,69 +116,69 @@
         "type": "assist",
         "action": "android.intent.action.ASSIST"
       },
-      "launch_label": "khoanh tròn tìm kiếm · dịch màn hình",
+      "launch_label": "画圈搜索 · 翻译屏幕",
       "beta": false,
       "overlay_needs_default_assistant": true,
       "shell_keyevent": 219,
       "provisioning": [
         {
           "id": "assistant",
-          "title": "Đặt Google làm trợ lý mặc định",
-          "detail": "Qua RoleManager (android.app.role.ASSISTANT); hệ thống tự ghi secure assistant và voice_interaction_service.",
+          "title": "将 Google 设为默认助手",
+          "detail": "通过 RoleManager（android.app.role.ASSISTANT）；系统会自动写入 secure assistant 和 voice_interaction_service。",
           "command": "cmd role remove-role-holder android.app.role.ASSISTANT com.google.android.googlequicksearchbox; cmd role add-role-holder android.app.role.ASSISTANT com.google.android.googlequicksearchbox",
           "verify": "cmd role get-role-holders android.app.role.ASSISTANT",
           "expect": "googlequicksearchbox",
-          "hint": "Cần app Google (googlequicksearchbox). Android 10+ bỏ qua settings put nếu role không khớp."
+          "hint": "需要 Google 应用（googlequicksearchbox）。Android 10+ 如果 role 不匹配会跳过 settings put。"
         },
         {
           "id": "voice_interaction",
-          "title": "Đặt voice interaction service",
-          "detail": "Cùng dịch vụ trợ lý của Google cho Circle to Search.",
+          "title": "设置语音交互服务",
+          "detail": "与 Google 助手使用同一服务，供 Circle to Search 使用。",
           "command": "settings put secure voice_interaction_service com.google.android.googlequicksearchbox/com.google.android.voiceinteraction.GsaVoiceInteractionService",
           "verify": "settings get secure voice_interaction_service",
           "expect": "googlequicksearchbox",
-          "hint": "Một số ROM dùng tên dịch vụ khác; đọc lại giá trị để chắc chắn."
+          "hint": "部分 ROM 使用不同的服务名称；请回读该值确认。"
         },
         {
           "id": "screen_context",
-          "title": "Cho Google xem & chụp màn hình",
-          "detail": "Bật \"Dùng dữ liệu của màn hình và ứng dụng\" của trợ lý mặc định để khoanh tròn tìm kiếm và dịch trực tiếp.",
+          "title": "允许 Google 查看并截取屏幕",
+          "detail": "开启默认助手的“使用屏幕和应用数据”，以便直接画圈搜索和翻译。",
           "command": "settings put secure assist_structure_enabled 1; settings put secure assist_screenshot_enabled 1; settings put secure visual_query_accessibility_detection_enabled 1",
           "verify": "s1=$(settings get secure assist_structure_enabled) && s2=$(settings get secure assist_screenshot_enabled) && case \"$s1 $s2\" in *0*|\" \") echo off ;; *) echo on ;; esac",
           "expect": "on",
-          "hint": "Cài đặt → Ứng dụng mặc định → Trợ lý số → Dùng dữ liệu của màn hình và ứng dụng."
+          "hint": "设置 → 默认应用 → 数字助手 → 使用屏幕和应用数据。"
         },
         {
           "id": "overlay_google",
-          "title": "Cho Google hiển thị trên ứng dụng khác",
-          "detail": "Cấp SYSTEM_ALERT_WINDOW bằng appops.",
+          "title": "允许 Google 显示在其他应用上层",
+          "detail": "通过 appops 授予 SYSTEM_ALERT_WINDOW。",
           "command": "cmd appops set com.google.android.googlequicksearchbox SYSTEM_ALERT_WINDOW allow",
           "verify": "cmd appops get com.google.android.googlequicksearchbox SYSTEM_ALERT_WINDOW",
           "expect": "allow",
-          "hint": "Cài Google từ Play Store trước nếu bước này báo package not found."
+          "hint": "如果此步骤提示 package not found，请先从 Play 商店安装 Google。"
         },
         {
           "id": "battery_whitelist",
-          "title": "Cho Google chạy nền không bị đóng băng",
-          "detail": "Thêm Google vào danh sách miễn tối ưu pin (deviceidle whitelist) và cấp quyền chạy nền.",
+          "title": "允许 Google 后台运行不被冻结",
+          "detail": "将 Google 加入忽略电池优化列表（deviceidle whitelist）并授予后台运行权限。",
           "command": "dumpsys deviceidle whitelist +com.google.android.googlequicksearchbox; cmd appops set com.google.android.googlequicksearchbox RUN_IN_BACKGROUND allow; cmd appops set com.google.android.googlequicksearchbox RUN_ANY_IN_BACKGROUND allow",
           "verify": "dumpsys deviceidle whitelist",
           "expect": "googlequicksearchbox",
-          "hint": "Vào Cài đặt → Pin → Kiểm soát pin dưới nền → chọn Cho phép sử dụng pin ngầm cho Google."
+          "hint": "进入 设置 → 电池 → 后台耗电管理 → 为 Google 选择“允许后台耗电”。"
         }
       ],
       "restore": [
         {
           "id": "restore_assistant",
-          "title": "Bỏ Google khỏi trợ lý mặc định",
+          "title": "将 Google 从默认助手中移除",
           "command": "cmd role remove-role-holder android.app.role.ASSISTANT com.google.android.googlequicksearchbox",
-          "hint": "Sau đó chọn lại trợ lý gốc trong Cài đặt → Ứng dụng mặc định → Trợ lý số."
+          "hint": "随后在 设置 → 默认应用 → 数字助手 中重新选择原厂助手。"
         },
         {
           "id": "restore_overlay_google",
-          "title": "Trả quyền overlay của Google",
+          "title": "撤销 Google 的悬浮窗权限",
           "command": "cmd appops reset com.google.android.googlequicksearchbox SYSTEM_ALERT_WINDOW",
-          "hint": "Bỏ qua nếu app chưa cài."
+          "hint": "应用未安装时跳过。"
         }
       ]
     },
@@ -192,7 +192,7 @@
         "type": "assist",
         "action": "android.intent.action.ASSIST"
       },
-      "launch_label": "trợ lý giọng nói của ChatGPT",
+      "launch_label": "ChatGPT 语音助手",
       "beta": true,
       "overlay_needs_default_assistant": false,
       "voice_ui": {
@@ -214,7 +214,7 @@
         "type": "assist",
         "action": "android.intent.action.ASSIST"
       },
-      "launch_label": "lớp phủ trợ lý của Claude",
+      "launch_label": "Claude 助手浮层",
       "beta": true,
       "overlay_needs_default_assistant": false,
       "voice_ui": {
