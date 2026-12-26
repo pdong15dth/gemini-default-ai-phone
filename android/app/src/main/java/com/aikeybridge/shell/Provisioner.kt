@@ -22,17 +22,17 @@ class Provisioner(
     ): ProvisionReport {
         var passed = 0
         for (step in provisioning) {
-            onStep(step, StepPhase.RUNNING, "Đang chạy…")
+            onStep(step, StepPhase.RUNNING, "正在运行…")
             // Đã đúng thì bỏ qua: chạy lại lệnh đặt vai trò trợ lý làm hệ thống giết tiến trình Google và trợ lý gốc.
             val before = shell.exec(step.verify)
             if (before.ok && verifyOutput(step.expect, before.stdout)) {
                 passed++
-                onStep(step, StepPhase.OK, "Đã đúng sẵn: ${before.stdout.trim().ifBlank { step.expect }}")
+                onStep(step, StepPhase.OK, "已是正确值: ${before.stdout.trim().ifBlank { step.expect }}")
                 continue
             }
             val run = shell.exec(step.command)
             if (!run.ok) {
-                val detail = run.output.ifBlank { "Lệnh trả về ${run.exitCode}" }
+                val detail = run.output.ifBlank { "命令返回 ${run.exitCode}" }
                 onStep(step, StepPhase.FAILED, detail)
                 continue
             }
@@ -40,9 +40,9 @@ class Provisioner(
             val verify = shell.exec(step.verify)
             val verified = verify.ok && verifyOutput(step.expect, verify.stdout)
             val detail = when {
-                verified -> "Đã đọc lại: ${verify.stdout.trim().ifBlank { step.expect }}"
-                verify.stdout.isNotBlank() -> "Chưa khớp: ${verify.stdout.trim()}"
-                else -> verify.output.ifBlank { "Không đọc lại được giá trị." }
+                verified -> "重新读取结果: ${verify.stdout.trim().ifBlank { step.expect }}"
+                verify.stdout.isNotBlank() -> "不匹配: ${verify.stdout.trim()}"
+                else -> verify.output.ifBlank { "无法重新读取该值。" }
             }
             if (verified) passed++
             onStep(step, if (verified) StepPhase.OK else StepPhase.FAILED, detail)
@@ -60,7 +60,7 @@ class Provisioner(
     ): ProvisionReport {
         var passed = 0
         for (step in restore) {
-            onStep(step, StepPhase.RUNNING, "Đang chạy…")
+            onStep(step, StepPhase.RUNNING, "正在运行…")
             val result = shell.exec(step.command)
             val ok = result.ok || isMissingPackage(result)
             if (ok) passed++
@@ -68,8 +68,8 @@ class Provisioner(
                 step,
                 if (ok) StepPhase.OK else StepPhase.FAILED,
                 when {
-                    result.ok -> "Đã trả lại giá trị mặc định."
-                    else -> result.output.ifBlank { "Lệnh trả về ${result.exitCode}" }
+                    result.ok -> "已恢复默认值。"
+                    else -> result.output.ifBlank { "命令返回 ${result.exitCode}" }
                 },
             )
         }

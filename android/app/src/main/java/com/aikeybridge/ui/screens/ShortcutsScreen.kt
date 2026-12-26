@@ -56,7 +56,7 @@ fun ShortcutsScreen(
 
     Column(modifier.fillMaxSize()) {
         SubHeader(onBack = onBack) {
-            if (onboarding) MonoText("BƯỚC 4 / 4", 10.sp, TextDim, letterSpacing = 1.2.sp)
+            if (onboarding) MonoText("第 4 / 4 步", 10.sp, TextDim, letterSpacing = 1.2.sp)
         }
         Column(
             Modifier
@@ -64,14 +64,14 @@ fun ShortcutsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(start = 24.dp, end = 24.dp, top = 14.dp, bottom = 16.dp),
         ) {
-            ScreenTitle("Gán phím & lối tắt", size = 26.sp)
+            ScreenTitle("绑定按键与快捷方式", size = 26.sp)
             Gap(10.dp)
             BodyText(
-                "Lối tắt “Gọi AI” mở thẳng $target. " +
+                "“唤起 AI”快捷方式会直接打开 $target。" +
                     if (accessibilityOn) {
-                        "Trợ năng đang bật nên app sẽ tự bấm Micro luôn."
+                        "无障碍已开启，应用会自动点击麦克风。"
                     } else {
-                        "Không có Trợ năng thì $target mở ra và bạn tự bấm Micro."
+                        "没有无障碍时，$target 打开后由你手动点击麦克风。"
                     },
                 13.5.sp,
                 Muted,
@@ -81,17 +81,17 @@ fun ShortcutsScreen(
             if (vivo) {
                 Gap(10.dp)
                 BodyText(
-                    "OriginOS sẽ hỏi “AI Key Bridge muốn mở ${config.target.displayName}” ở lần đầu — chọn Luôn mở, nếu không mỗi lần chuyển đều bị chặn.",
+                    "OriginOS 首次会询问“AI Key Bridge 想要打开 ${config.target.displayName}”——请选择“始终打开”，否则每次切换都会被拦截。",
                     11.5.sp,
                     com.aikeybridge.ui.theme.Warn,
                     lineHeight = 16.sp,
                 )
             }
-            SectionLabel("Lối tắt Gọi AI", Modifier.padding(top = 12.dp))
+            SectionLabel("“唤起 AI”快捷方式", Modifier.padding(top = 12.dp))
             Panel {
                 ToggleRow(
-                    title = "Hiện “Gọi AI” trong danh sách app",
-                    subtitle = "để ROM chọn được khi gán “mở ứng dụng”",
+                    title = "在应用列表显示“唤起 AI”",
+                    subtitle = "便于 ROM 在绑定“打开应用”时选中",
                     checked = aliasOn,
                     onCheckedChange = {
                         Intents.setLaunchAlias(context, it)
@@ -99,9 +99,9 @@ fun ShortcutsScreen(
                     },
                 )
                 NavRow(
-                    title = "Thử Gọi AI ngay",
-                    subtitle = "mở $target như khi bấm phím",
-                    trailing = "thử",
+                    title = "立即测试“唤起 AI”",
+                    subtitle = "像按键一样打开 $target",
+                    trailing = "测试",
                     trailingColor = Accent,
                     onClick = {
                         context.startActivity(
@@ -110,9 +110,9 @@ fun ShortcutsScreen(
                     },
                 )
                 NavRow(
-                    title = "Thử Circle to Search (Google)",
-                    subtitle = "khoanh tròn tìm kiếm & dịch màn hình ngay",
-                    trailing = "thử",
+                    title = "测试 Circle to Search (Google)",
+                    subtitle = "圈选即可搜索并翻译屏幕",
+                    trailing = "测试",
                     trailingColor = Accent,
                     onClick = {
                         context.startActivity(
@@ -125,33 +125,33 @@ fun ShortcutsScreen(
                 )
             }
 
-            SectionLabel(if (vivo) "Gán trên Vivo / iQOO" else "Gán trên máy của bạn", Modifier.padding(top = 12.dp))
+            SectionLabel(if (vivo) "在 Vivo / iQOO 上绑定" else "在你的设备上绑定", Modifier.padding(top = 12.dp))
             Panel {
                 if (vivo) {
                     NavRow(
-                        title = "Chạm mặt lưng",
-                        subtitle = "Cài đặt → tìm “Chạm mặt lưng” → Mở ứng dụng → Gọi AI",
-                        trailing = "mở",
+                        title = "背部轻敲",
+                        subtitle = "设置 → 搜索“背部轻敲” → 打开应用 → 唤起 AI",
+                        trailing = "打开",
                         onClick = { Intents.openBackTap(context) },
                     )
                     NavRow(
-                        title = "Khởi chạy nhanh",
-                        subtitle = "giữ Giảm âm lượng khi tắt màn hình → Gọi AI",
-                        trailing = "mở",
+                        title = "快捷启动",
+                        subtitle = "熄屏时按住音量减 → 唤起 AI",
+                        trailing = "打开",
                         onClick = { Intents.openQuickLaunch(context) },
                     )
                     NavRow(
-                        title = "Nút thông minh",
-                        subtitle = "nhấn giữ → Trợ lý giọng nói (dùng trợ lý mặc định)",
-                        trailing = "mở",
+                        title = "智能键",
+                        subtitle = "长按 → 语音助手（使用默认助手）",
+                        trailing = "打开",
                         onClick = { Intents.openSmartKey(context) },
                         divider = false,
                     )
                 } else {
                     NavRow(
-                        title = "Cài đặt phím tắt của ROM",
-                        subtitle = "tìm “phím tắt”, “cử chỉ” hoặc “chạm mặt lưng” → Gọi AI",
-                        trailing = "mở",
+                        title = "系统快捷键设置",
+                        subtitle = "搜索“快捷键”“手势”或“背部轻敲” → 唤起 AI",
+                        trailing = "打开",
                         onClick = { Intents.openSmartKey(context) },
                         divider = false,
                     )
@@ -159,7 +159,7 @@ fun ShortcutsScreen(
             }
             Gap(12.dp)
             BodyText(
-                "Màn hình chính: nhấn giữ icon AI Key Bridge → kéo lối tắt “Gọi AI” hoặc “Circle to Search” ra ngoài.",
+                "桌面：长按 AI Key Bridge 图标 → 将“唤起 AI”或“Circle to Search”快捷方式拖到桌面。",
                 11.sp,
                 TextFaint,
                 Modifier.padding(horizontal = 2.dp),
@@ -168,8 +168,8 @@ fun ShortcutsScreen(
             if (usageMode == UsageMode.ONE_TIME) {
                 Gap(8.dp)
                 BodyText(
-                    "Chế độ một lần không thay được ${config.profile.wakePhrase?.let { "“$it”" } ?: config.profile.assistantName}. " +
-                        "Muốn thay giọng nói, chuyển sang Đầy đủ trong Chế độ.",
+                    "一次性模式无法替换 ${config.profile.wakePhrase?.let { "“$it”" } ?: config.profile.assistantName}。" +
+                        "如需更换语音，请在“模式”中切换到“完整”。",
                     11.sp,
                     TextFaint,
                     Modifier.padding(horizontal = 2.dp),
@@ -184,7 +184,7 @@ fun ShortcutsScreen(
         ) {
             if (onboarding) {
                 PrimaryCta(
-                    text = "Xong · vào app",
+                    text = "完成 · 进入应用",
                     onClick = onFinish,
                     modifier = Modifier.fillMaxWidth(),
                     leadingIcon = R.drawable.lc_check,

@@ -70,7 +70,7 @@ fun UsageScreen(
 
     Column(modifier.fillMaxSize()) {
         SubHeader(onBack = onBack) {
-            MonoText("BƯỚC 2 / 4", 10.sp, TextDim, letterSpacing = 1.2.sp)
+            MonoText("第 2 / 4 步", 10.sp, TextDim, letterSpacing = 1.2.sp)
         }
         Column(
             Modifier
@@ -78,43 +78,43 @@ fun UsageScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(start = 26.dp, end = 26.dp, top = 14.dp, bottom = 16.dp),
         ) {
-            ScreenTitle("Cách dùng")
+            ScreenTitle("使用方式")
             Gap(10.dp)
             BodyText(
-                "Các lệnh cấu hình chỉ chạy một lần. Khác nhau ở chỗ có cần app chạy nền để thay $wake hay không.",
+                "配置命令只需运行一次。区别在于是否需要应用在后台运行来替换 $wake。",
                 13.5.sp,
                 Muted,
                 lineHeight = 20.sp,
             )
             Gap(22.dp)
             ModeCard(
-                title = "Script nền",
-                tag = "khuyên dùng",
+                title = "后台脚本",
+                tag = "推荐",
                 selected = selected == UsageMode.SCRIPT,
                 points = listOf(
-                    "$wake → $target, Micro bật sẵn",
-                    "Không dùng Trợ năng · Tương thích 100% mọi app ngân hàng",
-                    "Tắt Tuỳ chọn nhà phát triển & Gỡ lỗi USB vẫn chạy — bắt buộc tắt để dùng app ngân hàng",
+                    "$wake → $target，麦克风已预先开启",
+                    "不使用无障碍 · 100% 兼容所有银行应用",
+                    "关闭开发者选项和 USB 调试后仍可运行——使用银行应用时必须关闭",
                 ),
-                cost = "Chạy ngầm trong RAM · bật lại sau khi khởi động lại máy",
+                cost = "在内存中后台运行 · 重启设备后需重新开启",
                 onClick = { selected = UsageMode.SCRIPT },
             )
             Gap(12.dp)
             ModeCard(
-                title = "Cấu hình một lần",
+                title = "一次性配置",
                 tag = null,
                 selected = selected == UsageMode.ONE_TIME,
                 points = listOf(
-                    "Gán phím tắt / chạm mặt lưng → $target",
-                    "Không cần Trợ năng, không chạy nền",
-                    "$wake vẫn là $assistant · bạn tự bấm Micro",
+                    "绑定快捷键 / 背部轻敲 → $target",
+                    "无需无障碍，不后台运行",
+                    "$wake 仍为 $assistant · 你手动点击麦克风",
                 ),
-                cost = "Chỉ cần Shizuku hoặc ADB một lần (tuỳ chọn)",
+                cost = "仅需 Shizuku 或 ADB 一次（可选）",
                 onClick = { selected = UsageMode.ONE_TIME },
             )
             Gap(12.dp)
             BodyText(
-                "Đổi lại được bất cứ lúc nào trong Chế độ.",
+                "随时可在“模式”中更改。",
                 11.sp,
                 TextFaint,
                 Modifier.padding(horizontal = 2.dp),
@@ -126,7 +126,7 @@ fun UsageScreen(
                 .padding(start = 26.dp, end = 26.dp, bottom = 12.dp),
         ) {
             PrimaryCta(
-                text = "Tiếp tục",
+                text = "继续",
                 onClick = { onConfirm(selected) },
                 modifier = Modifier.fillMaxWidth(),
                 trailingIcon = R.drawable.lc_arrow_right,

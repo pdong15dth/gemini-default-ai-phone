@@ -160,12 +160,12 @@ object BuiltInWirelessAdb {
             it.copy(
                 pairingActive = true,
                 pairingPort = -1,
-                statusText = "Đang tìm cổng ghép nối… Hãy mở Gỡ lỗi không dây → Ghép nối thiết bị bằng mã ghép nối.",
+                statusText = "正在查找配对端口… 请打开无线调试 → 使用配对码配对设备。",
             )
         }
 
-        val initialTitle = "Ghép nối 6 số · Bấm ⌄ để mở nút nhập"
-        val initialBody = "Mở “Ghép nối thiết bị bằng mã ghép nối”, bấm ⌄ ở góc phải thông báo này rồi chạm “Nhập mã 6 số”."
+        val initialTitle = "6 位配对码 · 点击 ⌄ 打开输入按钮"
+        val initialBody = "打开“使用配对码配对设备”，点击此通知右上角的 ⌄，然后点按“输入 6 位码”。"
         startPairingForegroundService(appContext, initialTitle, initialBody)
         showPairingNotification(appContext, initialTitle, initialBody)
 
@@ -182,15 +182,15 @@ object BuiltInWirelessAdb {
                     it.copy(
                         pairingHost = host,
                         pairingPort = port,
-                        statusText = "Đã thấy cổng ghép nối $port · Nhập 6 số trên thanh thông báo.",
+                        statusText = "已找到配对端口 $port · 在通知栏输入 6 位码。",
                     )
                 }
                 if (prevPort != port) {
-                    Diagnostics.info("adb", "Phát hiện cổng ghép nối Gỡ lỗi không dây: $host:$port")
+                    Diagnostics.info("adb", "发现无线调试配对端口: $host:$port")
                     showPairingNotification(
                         appContext,
-                        title = "Đã thấy cổng ($port) · Bấm ⌄ để Nhập 6 số",
-                        body = "Bấm mũi tên ⌄ ở góc phải thông báo để hiện nút “Nhập mã 6 số”, rồi gõ 6 số đang hiện trên Cài đặt.",
+                        title = "已找到端口 ($port) · 点击 ⌄ 输入 6 位码",
+                        body = "点击通知右上角的箭头 ⌄ 显示“输入 6 位码”按钮，然后输入设置中显示的 6 位码。",
                     )
                 }
             }
@@ -200,7 +200,7 @@ object BuiltInWirelessAdb {
                 val prevPort = _state.value.connectPort
                 _state.update { it.copy(connectHost = host, connectPort = port) }
                 if (prevPort != port) {
-                    Diagnostics.info("adb", "Phát hiện cổng kết nối Gỡ lỗi không dây: $host:$port")
+                    Diagnostics.info("adb", "发现无线调试连接端口: $host:$port")
                 }
                 // Nếu máy đã ghép nối từ trước và người dùng vừa gạt bật Gỡ lỗi không dây, tự kết nối luôn!
                 if (_state.value.pairedBefore &&
@@ -217,13 +217,13 @@ object BuiltInWirelessAdb {
                                 it.copy(
                                     pairingActive = false,
                                     connecting = false,
-                                    statusText = "Engine nội bộ đã tự động kết nối!",
+                                    statusText = "内置引擎已自动连接！",
                                 )
                             }
                             showResultNotification(
                                 appContext,
-                                title = "Đã bật Engine nội bộ thành công!",
-                                body = "Chạm vào đây để quay lại AI Key Bridge và bật Script nền (tự tắt Gỡ lỗi).",
+                                title = "内置引擎已成功开启！",
+                                body = "点按此处返回 AI Key Bridge 并开启后台脚本（自动关闭调试）。",
                             )
                         }
                     }
@@ -261,18 +261,18 @@ object BuiltInWirelessAdb {
         val digits = rawCode.filter { it.isDigit() }
         val code = if (digits.length > 6) digits.takeLast(6) else digits
         if (code.length != 6) {
-            val msg = "Mã ghép nối phải gồm đúng 6 chữ số (bạn nhập: $rawCode)."
-            showPairingNotification(appContext, "Mã chưa đúng 6 số", msg)
+            val msg = "配对码必须为 6 位数字 (你输入的是: $rawCode)。"
+            showPairingNotification(appContext, "配对码不足 6 位", msg)
             onResult?.invoke(false, msg)
             return
         }
 
         scope.launch {
-            _state.update { it.copy(connecting = true, statusText = "Đang ghép nối với mã $code…") }
+            _state.update { it.copy(connecting = true, statusText = "正在使用配对码 $code 配对…") }
             showPairingNotification(
                 appContext,
-                title = "Đang ghép nối với mã $code…",
-                body = "Vui lòng giữ nguyên màn hình Gỡ lỗi không dây trong giây lát.",
+                title = "正在使用配对码 $code 配对…",
+                body = "请暂时保持在无线调试界面。",
                 ongoing = true,
             )
 
@@ -285,13 +285,13 @@ object BuiltInWirelessAdb {
             var host = discovered?.first?.takeIf { it.isNotBlank() } ?: cachedHost
             if (port > 0) {
                 _state.update { it.copy(pairingHost = host, pairingPort = port) }
-                Diagnostics.info("adb", "Cổng ghép nối hiện tại khi gửi mã: $host:$port")
+                Diagnostics.info("adb", "发送配对码时的当前配对端口: $host:$port")
             }
 
             if (port <= 0) {
-                val msg = "Chưa thấy cổng ghép nối. Hãy giữ hộp thoại “Ghép nối thiết bị bằng mã ghép nối” đang mở trên màn hình rồi gửi mã."
+                val msg = "未找到配对端口。请保持屏幕上“使用配对码配对设备”对话框打开，然后发送配对码。"
                 _state.update { it.copy(connecting = false, statusText = msg) }
-                showPairingNotification(appContext, "Ghép nối chưa thành công", msg)
+                showPairingNotification(appContext, "配对未成功", msg)
                 onResult?.invoke(false, msg)
                 return@launch
             }
@@ -313,7 +313,7 @@ object BuiltInWirelessAdb {
                         mgr.pair(targetHost, targetPort, code)
                     }.onFailure { e ->
                         lastError = e.message ?: e.javaClass.simpleName
-                        Diagnostics.warn("adb", "Ghép nối thử tại $targetHost:$targetPort thất bại: $lastError")
+                        Diagnostics.warn("adb", "在 $targetHost:$targetPort 尝试配对失败: $lastError")
                     }.getOrDefault(false)
                     if (ok) {
                         port = targetPort
@@ -324,9 +324,9 @@ object BuiltInWirelessAdb {
             }
 
             if (!pairedOk) {
-                val msg = "Ghép nối thất bại (cổng $port). Kiểm tra lại 6 số đang hiện trên hộp thoại ghép nối."
+                val msg = "配对失败 (端口 $port)。请检查配对对话框中显示的 6 位码。"
                 _state.update { it.copy(connecting = false, statusText = msg) }
-                showPairingNotification(appContext, "Ghép nối chưa thành công", msg)
+                showPairingNotification(appContext, "配对未成功", msg)
                 onResult?.invoke(false, msg)
                 return@launch
             }
@@ -334,14 +334,14 @@ object BuiltInWirelessAdb {
             setPaired(appContext, true)
             _state.update {
                 it.copy(
-                    statusText = "Đã ghép nối! Đang khởi chạy Engine nội bộ…",
+                    statusText = "已配对！正在启动内置引擎…",
                 )
             }
-            Diagnostics.success("adb", "Đã ghép nối Gỡ lỗi không dây thành công (cổng $port).")
+            Diagnostics.success("adb", "无线调试配对成功 (端口 $port)。")
             showPairingNotification(
                 appContext,
-                title = "Đã ghép nối! Đang bật Engine nội bộ…",
-                body = "Đang khởi chạy Engine UID 2000 trong RAM…",
+                title = "已配对！正在开启内置引擎…",
+                body = "正在内存中启动 UID 2000 引擎…",
                 ongoing = true,
             )
 
@@ -354,16 +354,16 @@ object BuiltInWirelessAdb {
                 it.copy(
                     pairingActive = false,
                     connecting = false,
-                    statusText = if (booted) "Engine nội bộ đã chạy!" else "Đã ghép nối · chạm Kết nối Engine.",
+                    statusText = if (booted) "内置引擎已运行！" else "已配对 · 点按连接引擎。",
                 )
             }
             showResultNotification(
                 appContext,
-                title = if (booted) "Đã bật Engine nội bộ thành công!" else "Đã ghép nối thành công!",
+                title = if (booted) "内置引擎已成功开启！" else "配对成功！",
                 body = if (booted) {
-                    "Chạm vào đây để quay lại AI Key Bridge và bật Script nền (tự tắt Gỡ lỗi)."
+                    "点按此处返回 AI Key Bridge 并开启后台脚本（自动关闭调试）。"
                 } else {
-                    "Chạm để quay lại AI Key Bridge."
+                    "点按返回 AI Key Bridge。"
                 },
             )
             // Đưa người dùng quay lại thẳng màn hình AI Key Bridge nếu hệ thống cho phép
@@ -373,7 +373,7 @@ object BuiltInWirelessAdb {
                 }
                 appContext.startActivity(openApp)
             }
-            onResult?.invoke(booted, if (booted) "Đã ghép nối và bật Engine nội bộ!" else "Đã ghép nối Gỡ lỗi không dây.")
+            onResult?.invoke(booted, if (booted) "已配对并开启内置引擎！" else "已配对无线调试。")
         }
     }
 
@@ -416,7 +416,7 @@ object BuiltInWirelessAdb {
             repeat(35) { step ->
                 if (EngineBinderProvider.isAlive(appContext)) {
                     EngineBinderProvider.notifyStateChanged()
-                    Diagnostics.success("engine", "Engine nội bộ (UID 2000) đã kết nối qua Gỡ lỗi không dây.")
+                    Diagnostics.success("engine", "内置引擎 (UID 2000) 已通过无线调试连接。")
                     return@withContext true
                 }
                 if (step == 10 || step == 22) {
@@ -477,7 +477,7 @@ object BuiltInWirelessAdb {
                         }
                         mgr.connect(targetHost, port)
                     }.onFailure { e ->
-                        Diagnostics.warn("adb", "Kết nối ADB $targetHost:$port (lần ${attempt + 1}) lỗi: ${e.message}")
+                        Diagnostics.warn("adb", "连接 ADB $targetHost:$port (第 ${attempt + 1} 次) 出错: ${e.message}")
                     }.getOrDefault(false)
                     if (ok && runCatching { mgr.isConnected }.getOrDefault(false)) {
                         return true
@@ -595,10 +595,10 @@ object BuiltInWirelessAdb {
     internal fun ensureChannel(context: Context, nm: NotificationManager) {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Ghép nối Engine Gỡ lỗi không dây",
+            "配对无线调试引擎",
             NotificationManager.IMPORTANCE_HIGH,
         ).apply {
-            description = "Nhập mã 6 số để ghép nối Engine nội bộ ngay trên màn hình Cài đặt"
+            description = "直接在设置界面输入 6 位配对码以配对内置引擎"
         }
         nm.createNotificationChannel(channel)
     }
@@ -613,7 +613,7 @@ object BuiltInWirelessAdb {
         if (nm != null) ensureChannel(context, nm)
 
         val remoteInput = RemoteInput.Builder(KEY_PAIRING_CODE_TEXT)
-            .setLabel("Nhập 6 chữ số ghép nối")
+            .setLabel("输入 6 位配对码")
             .build()
 
         val replyIntent = Intent(context, WirelessAdbPairingReceiver::class.java).apply {
@@ -625,7 +625,7 @@ object BuiltInWirelessAdb {
 
         val replyAction = NotificationCompat.Action.Builder(
             R.drawable.lc_terminal,
-            "Nhập mã 6 số",
+            "输入 6 位码",
             replyPending,
         )
             .addRemoteInput(remoteInput)
@@ -656,7 +656,7 @@ object BuiltInWirelessAdb {
             .setOnlyAlertOnce(true)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .addAction(replyAction)
-            .addAction(0, "Huỷ", stopPending)
+            .addAction(0, "取消", stopPending)
             .build()
     }
 
@@ -941,9 +941,9 @@ class WirelessAdbPairingService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val title = intent?.getStringExtra(EXTRA_TITLE) ?: "Đang chờ mở hộp thoại Ghép nối…"
+        val title = intent?.getStringExtra(EXTRA_TITLE) ?: "正在等待打开配对对话框…"
         val body = intent?.getStringExtra(EXTRA_BODY)
-            ?: "Vào Gỡ lỗi không dây → Ghép nối thiết bị bằng mã ghép nối, rồi bấm Nhập mã 6 số."
+            ?: "进入无线调试 → 使用配对码配对设备，然后点按输入 6 位码。"
         val notif = BuiltInWirelessAdb.buildPairingNotification(this, title, body, ongoing = true)
         runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {

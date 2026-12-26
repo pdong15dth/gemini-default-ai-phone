@@ -114,8 +114,8 @@ fun SetupScreen(
     val total = setup.steps.size
     val ran = setup.provisioningReport != null || setup.steps.any { it.status != StepStatus.PENDING }
     val copyAdb = {
-        copyToClipboard(context, "Lệnh ADB AI Key Bridge", setup.adbScript)
-        onMessage("Đã copy ${setup.steps.size} lệnh ADB.")
+        copyToClipboard(context, "AI Key Bridge ADB 命令", setup.adbScript)
+        onMessage("已复制 ${setup.steps.size} 条 ADB 命令。")
     }
 
     fun liveStepStatus(stepId: String): Boolean? = when (stepId) {
@@ -132,30 +132,30 @@ fun SetupScreen(
 
     fun manualStepAction(stepId: String): Pair<String, () -> Unit>? = when (stepId) {
         "assistant", "voice_interaction" ->
-            "Mở Trợ lý mặc định" to {
+            "打开默认助手" to {
                 Intents.openAssistantSettings(
                     context,
                     assistantAlreadySelected = permissions.assistantDefault && !permissions.screenContextEnabled,
                 )
             }
         "screen_context" ->
-            "Mở Trợ lý mặc định" to {
+            "打开默认助手" to {
                 Intents.openAssistantSettings(context, assistantAlreadySelected = true)
             }
         "overlay_google" ->
-            "Mở Cửa sổ nổi Google" to {
+            "打开 Google 悬浮窗" to {
                 Intents.openAppPermissions(context, Intents.GOOGLE_PACKAGE, perId = 10004)
             }
         "overlay_gemini" ->
-            "Mở Cửa sổ nổi Gemini" to {
+            "打开 Gemini 悬浮窗" to {
                 Intents.openAppPermissions(context, Intents.GEMINI_PACKAGE, perId = 10004)
             }
         "gemini_bg" ->
-            "Mở Bật lên dưới nền Gemini" to {
+            "打开 Gemini 后台弹出界面" to {
                 Intents.openAppPermissions(context, Intents.GEMINI_PACKAGE, perId = 10007)
             }
         "battery_whitelist" ->
-            "Mở Pin dưới nền" to {
+            "打开后台耗电设置" to {
                 val targetPkg = when {
                     !permissions.googleBatteryUnrestricted -> Intents.GOOGLE_PACKAGE
                     !permissions.geminiBatteryUnrestricted -> Intents.GEMINI_PACKAGE
@@ -164,7 +164,7 @@ fun SetupScreen(
                 Intents.openBackgroundBatterySettings(context, targetPkg)
             }
         "vivo_agent_bg", "copilot_locale" ->
-            "Mở Đánh thức giọng nói" to { Intents.openVoiceWakeSettings(context) }
+            "打开语音唤醒" to { Intents.openVoiceWakeSettings(context) }
         else -> null
     }
 
@@ -176,16 +176,16 @@ fun SetupScreen(
         SubHeader(onBack = onBack) {
             val (label, color) = when {
                 permissions.shizukuPermissionGranted && permissions.engineDaemonRunning ->
-                    "shizuku + engine · sẵn sàng" to Accent
+                    "shizuku + engine · 就绪" to Accent
                 permissions.shizukuPermissionGranted ->
-                    "shizuku · kết nối" to Accent
+                    "shizuku · 连接" to Accent
                 permissions.engineDaemonRunning && !permissions.devOptionsEnabled && !permissions.adbEnabled ->
-                    "engine · chạy ngầm (đã tắt gỡ lỗi)" to Accent
-                permissions.engineDaemonRunning -> "engine · kết nối" to Accent
-                permissions.shizukuGranted -> "shizuku · kết nối" to Accent
-                permissions.shizukuRunning -> "chờ cấp quyền" to Warn
-                permissions.adbWifiEnabled -> "gỡ lỗi không dây · sẵn sàng" to Warn
-                else -> "chưa kết nối engine / shizuku" to TextFaint
+                    "engine · 后台运行（已关闭调试）" to Accent
+                permissions.engineDaemonRunning -> "engine · 连接" to Accent
+                permissions.shizukuGranted -> "shizuku · 连接" to Accent
+                permissions.shizukuRunning -> "等待授权" to Warn
+                permissions.adbWifiEnabled -> "无线调试 · 就绪" to Warn
+                else -> "未连接 engine / shizuku" to TextFaint
             }
             Chip(label, dot = color)
         }
@@ -197,18 +197,18 @@ fun SetupScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (stepLabel != null) MonoText(stepLabel, 10.sp, TextDim, letterSpacing = 1.2.sp)
-            ScreenTitle("Kích hoạt & vá lỗi", size = 26.sp)
+            ScreenTitle("激活并修复", size = 26.sp)
             MonoText(
-                "${config.profile.id} · ${config.target.id} · $total lệnh · tuỳ chọn",
+                "${config.profile.id} · ${config.target.id} · $total 条命令 · 可选",
                 9.5.sp,
                 TextFaint,
             )
             if (total > 0) {
                 BodyText(
                     if (config.target.shellKeyevent != null) {
-                        "Chạy tự động qua Shizuku hoặc bấm “Mở cài đặt” ở từng dòng để bật thủ công."
+                        "通过 Shizuku 自动执行，或点击每一行的“打开设置”手动开启。"
                     } else {
-                        "Không bắt buộc — chỉ vá lỗi cho ${config.profile.assistantName}."
+                        "非必需——仅为 ${config.profile.assistantName} 修复问题。"
                     },
                     12.sp,
                     TextDim,
@@ -236,16 +236,16 @@ fun SetupScreen(
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         BodyText(
                             if (permissions.ready) {
-                                "Hướng dẫn cấp quyền từng bước (kèm ảnh)"
+                                "逐步授权指引（附图片）"
                             } else {
-                                "Đang thiếu quyền — Mở hướng dẫn từng bước"
+                                "缺少权限——打开逐步指引"
                             },
                             13.sp,
                             if (permissions.ready) CommunityTitle else TextMain,
                             weight = FontWeight.SemiBold,
                         )
                         MonoText(
-                            "Đã bật ${permissions.coreGrantedCount}/${permissions.coreTotalCount} mục · kèm ảnh chụp màn hình & nút mở cài đặt",
+                            "已开启 ${permissions.coreGrantedCount}/${permissions.coreTotalCount} 项 · 附截图和打开设置按钮",
                             9.5.sp,
                             if (permissions.ready) Accent else Warn,
                         )
@@ -318,8 +318,8 @@ fun SetupScreen(
                     startCommand = shizukuStartCommand,
                     onShowAdb = { showAdb = true },
                     onCopyStart = { command ->
-                        copyToClipboard(context, "Khởi động Engine nội bộ", command)
-                        onMessage("Đã copy lệnh khởi động Engine nội bộ.")
+                        copyToClipboard(context, "启动内置引擎", command)
+                        onMessage("已复制启动内置引擎的命令。")
                     },
                     onPairWireless = onStartWirelessPairing,
                     onConnectShizuku = onConnectShizuku,
@@ -332,7 +332,7 @@ fun SetupScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     LucideIcon(R.drawable.lc_shield_check, TextFaint, 13.dp)
-                    BodyText("Mỗi lệnh đều đọc lại giá trị, không tin exit code", 11.sp, TextFaint)
+                    BodyText("每条命令都重新读取数值，不轻信 exit code", 11.sp, TextFaint)
                 }
             }
             Gap(12.dp)
@@ -348,21 +348,21 @@ fun SetupScreen(
                 val preferShizuku = shellBackend == ShellBackend.SHIZUKU ||
                     (shellBackend == ShellBackend.AUTO && permissions.shizukuBinderAlive && !permissions.shizukuPermissionGranted)
                 val action: Triple<String, Int?, () -> Unit> = when {
-                    total == 0 -> Triple(if (onboarding) "Vào app" else "Xong", R.drawable.lc_check, onFinish)
-                    setup.running -> Triple("Đang chạy…", null, {})
+                    total == 0 -> Triple(if (onboarding) "进入应用" else "Xong", R.drawable.lc_check, onFinish)
+                    setup.running -> Triple("运行中…", null, {})
                     !permissions.shizukuGranted && preferShizuku ->
                         Triple(
-                            if (permissions.shizukuBinderAlive) "Cấp quyền Shizuku" else "Mở / Cài đặt Shizuku",
+                            if (permissions.shizukuBinderAlive) "授予 Shizuku 权限" else "打开 / 安装 Shizuku",
                             R.drawable.lc_terminal,
                             onConnectShizuku,
                         )
                     !permissions.shizukuGranted && (permissions.shizukuRunning || canAutoConnectWireless) ->
-                        Triple("Kết nối Engine / Shizuku", R.drawable.lc_terminal, onRequestShizuku)
+                        Triple("连接 Engine / Shizuku", R.drawable.lc_terminal, onRequestShizuku)
                     !permissions.shizukuGranted ->
-                        Triple("Ghép nối Gỡ lỗi không dây (6 số)", R.drawable.lc_terminal, onStartWirelessPairing)
-                    setup.provisioningReport?.ok == true && onboarding -> Triple("Vào app", R.drawable.lc_check, onFinish)
-                    ran -> Triple("Chạy lại từ đầu", R.drawable.lc_rotate_ccw, onRun)
-                    else -> Triple("Chạy $total lệnh", R.drawable.lc_terminal, onRun)
+                        Triple("配对无线调试（6 位码）", R.drawable.lc_terminal, onStartWirelessPairing)
+                    setup.provisioningReport?.ok == true && onboarding -> Triple("进入应用", R.drawable.lc_check, onFinish)
+                    ran -> Triple("从头重新运行", R.drawable.lc_rotate_ccw, onRun)
+                    else -> Triple("运行 $total 条命令", R.drawable.lc_terminal, onRun)
                 }
                 PrimaryCta(
                     text = action.first,
@@ -382,13 +382,13 @@ fun SetupScreen(
                             .clickable(role = Role.Button, onClick = copyAdb),
                         contentAlignment = Alignment.Center,
                     ) {
-                        LucideIcon(R.drawable.lc_copy, TextIcon, 16.dp, contentDescription = "Copy lệnh ADB")
+                        LucideIcon(R.drawable.lc_copy, TextIcon, 16.dp, contentDescription = "复制 ADB 命令")
                     }
                 }
             }
             if (onboarding && total > 0 && setup.provisioningReport?.ok != true) {
                 BodyText(
-                    if (stepLabel == "BƯỚC 3 / 4") "Bỏ qua bước này" else "Làm sau, vào app",
+                    if (stepLabel == "步骤 3 / 4") "跳过此步骤" else "稍后再做，进入应用",
                     13.sp,
                     TextDim,
                     Modifier
@@ -406,11 +406,11 @@ fun SetupScreen(
         AlertDialog(
             onDismissRequest = { showAdb = false },
             containerColor = Surface,
-            title = { BodyText("Lệnh ADB", 18.sp, TextMain, weight = FontWeight.SemiBold) },
+            title = { BodyText("ADB 命令", 18.sp, TextMain, weight = FontWeight.SemiBold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     BodyText(
-                        "Bật gỡ lỗi USB, cắm máy tính rồi dán vào PowerShell hoặc Terminal. Không cần root, không cần Shizuku.",
+                        "开启 USB 调试，连接电脑后粘贴到 PowerShell 或终端。无需 root，无需 Shizuku。",
                         12.5.sp,
                         Muted,
                         lineHeight = 18.sp,
@@ -442,7 +442,7 @@ fun SetupScreen(
                 }) { BodyText("Copy", 14.sp, Accent, weight = FontWeight.SemiBold) }
             },
             dismissButton = {
-                TextButton(onClick = { showAdb = false }) { BodyText("Đóng", 14.sp, Muted) }
+                TextButton(onClick = { showAdb = false }) { BodyText("关闭", 14.sp, Muted) }
             },
         )
     }
@@ -494,9 +494,9 @@ private fun CommandRow(
                 )
                 MonoText(
                     when {
-                        failed -> "$name · ${step.message.ifBlank { "lỗi" }}"
-                        missingLive -> "$name · đang tắt — cần bật"
-                        okLive -> "$name · đã bật"
+                        failed -> "$name · ${step.message.ifBlank { "错误" }}"
+                        missingLive -> "$name · 已关闭——需要开启"
+                        okLive -> "$name · 已开启"
                         else -> "$name · $value"
                     },
                     9.sp,
@@ -510,7 +510,7 @@ private fun CommandRow(
             }
             if (onOpenManual != null) {
                 MonoText(
-                    if (missingLive) "Bật ↗" else "Cài đặt ↗",
+                    if (missingLive) "开启 ↗" else "设置 ↗",
                     9.sp,
                     if (missingLive) Warn else Accent,
                     Modifier
@@ -540,7 +540,7 @@ private fun CommandRow(
                         LinkAction(manualLabel, onOpenManual)
                     }
                     if (onOpenGuide != null) {
-                        LinkAction("Xem ảnh hướng dẫn", onOpenGuide)
+                        LinkAction("查看指引图片", onOpenGuide)
                     }
                 }
             }
@@ -559,9 +559,9 @@ private fun FailCard(count: Int, body: String, onShowAdb: () -> Unit) {
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(9.dp),
     ) {
-        BodyText("$count lệnh chưa chạy được", 13.sp, DangerTitle, weight = FontWeight.SemiBold)
+        BodyText("有 $count 条命令未能执行", 13.sp, DangerTitle, weight = FontWeight.SemiBold)
         BodyText(body, 11.5.sp, DangerBody, lineHeight = 16.sp)
-        LinkAction("Xem lệnh ADB", onShowAdb)
+        LinkAction("查看 ADB 命令", onShowAdb)
     }
 }
 
@@ -589,14 +589,14 @@ private fun ShizukuCard(
         BodyText(
             when {
                 permissions.shizukuPermissionGranted && permissions.engineDaemonRunning ->
-                    "Công cụ chạy lệnh: Cả Shizuku & Engine nội bộ đều sẵn sàng ✓"
+                    "命令执行工具：Shizuku 与内置引擎均已就绪 ✓"
                 permissions.shizukuPermissionGranted ->
-                    "Công cụ chạy lệnh: Shizuku đã kết nối ✓"
+                    "命令执行工具：Shizuku 已连接 ✓"
                 permissions.engineDaemonRunning ->
-                    "Công cụ chạy lệnh: Engine nội bộ đã kết nối ✓"
-                permissions.shizukuBinderAlive -> "Shizuku đang chạy · chạm để cấp quyền"
-                permissions.adbWifiEnabled -> "Gỡ lỗi không dây đang bật · chọn Engine nội bộ hoặc Shizuku"
-                else -> "Chọn công cụ chạy lệnh: Engine nội bộ hoặc Shizuku (Dự phòng)"
+                    "命令执行工具：内置引擎已连接 ✓"
+                permissions.shizukuBinderAlive -> "Shizuku 运行中 · 点击授权"
+                permissions.adbWifiEnabled -> "无线调试已开启 · 选择内置引擎或 Shizuku"
+                else -> "选择命令执行工具：内置引擎或 Shizuku（备用）"
             },
             13.sp,
             TextMain,
@@ -604,9 +604,9 @@ private fun ShizukuCard(
         )
         Segmented(
             options = listOf(
-                SegmentOption("Tự động (Cả 2)"),
+                SegmentOption("自动（两者）"),
                 SegmentOption("Shizuku"),
-                SegmentOption("Engine nội bộ"),
+                SegmentOption("内置引擎"),
             ),
             selected = when (shellBackend) {
                 ShellBackend.AUTO -> 0
@@ -625,9 +625,9 @@ private fun ShizukuCard(
         BodyText(
             when {
                 permissions.shizukuBinderAlive ->
-                    "Ứng dụng Shizuku đang chạy sẵn trên máy — bấm “Dùng Shizuku” bên dưới để cấp quyền và chạy lệnh ngay."
+                    "本机已运行 Shizuku 应用——点击下方“使用 Shizuku”授权并立即执行命令。"
                 else ->
-                    "Bạn có thể dùng Engine nội bộ (Ghép nối 6 số Gỡ lỗi không dây) hoặc dùng ứng dụng Shizuku làm dự phòng ổn định khi Engine nội bộ gặp lỗi."
+                    "你可以使用内置引擎（配对无线调试 6 位码），或在内置引擎出错时改用 Shizuku 应用作为稳定备用。"
             },
             11.5.sp,
             TextDim,
@@ -650,12 +650,12 @@ private fun ShizukuCard(
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            LinkAction("Ghép nối 6 số", onPairWireless)
+            LinkAction("配对 6 位码", onPairWireless)
             LinkAction(
-                if (permissions.shizukuBinderAlive) "Cấp quyền Shizuku" else "Dùng Shizuku",
+                if (permissions.shizukuBinderAlive) "授予 Shizuku 权限" else "使用 Shizuku",
                 onConnectShizuku,
             )
-            LinkAction("Lệnh ADB", onShowAdb)
+            LinkAction("ADB 命令", onShowAdb)
         }
     }
 }
@@ -672,10 +672,10 @@ private fun NoStepsCard(config: ActiveConfig) {
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        BodyText("Không cần lệnh shell", 13.sp, TextMain, weight = FontWeight.SemiBold)
+        BodyText("无需 shell 命令", 13.sp, TextMain, weight = FontWeight.SemiBold)
         BodyText(
-            "${config.target.displayName} được mở trực tiếp bằng gói ứng dụng, và ${config.profile.displayName} " +
-                "không cần vá thêm. Chỉ cần Trợ năng và Tự khởi chạy.",
+            "${config.target.displayName} 通过应用包直接打开，而且 ${config.profile.displayName}  " +
+                "无需额外修复。只需无障碍和自启动。",
             11.5.sp,
             TextDim,
             lineHeight = 16.sp,

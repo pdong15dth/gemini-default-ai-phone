@@ -16,7 +16,7 @@ class TriggerActivity : Activity() {
 
         val config = runCatching { ConfigSource(this).current() }.getOrNull()
         if (config == null) {
-            Diagnostics.error("lock", "TriggerActivity không tải được profile.")
+            Diagnostics.error("lock", "TriggerActivity 无法加载配置。")
         } else {
             val outcome = AssistantLauncher.launch(this, config.target)
             Diagnostics.log(

@@ -66,7 +66,7 @@ object ConfigResolver {
         val custom = settings.customTriggers.map { trigger ->
             TriggerSpec(
                 id = "custom:${trigger.packageName}/${trigger.className}",
-                label = "Tự dò · ${trigger.className.substringAfterLast('.')}",
+                label = "自动探测 · ${trigger.className.substringAfterLast('.')}",
                 packageName = trigger.packageName,
                 classRegex = Regex(Regex.escape(trigger.className)),
                 custom = true,
@@ -104,7 +104,7 @@ object ConfigResolver {
             hardwareMode = settings.hardwareMode,
             logTriggers = profile.logTriggers + settings.customLogPatterns.mapNotNull { pattern ->
                 runCatching { Regex(pattern) }.getOrNull()?.let {
-                    LogTrigger(id = "custom-log:$pattern", label = "Tự dò log", pattern = it, custom = true)
+                    LogTrigger(id = "custom-log:$pattern", label = "自动探测日志", pattern = it, custom = true)
                 }
             },
             dismissDelayMs = (settings.dismissDelayMs ?: profile.dismissDelayMs)
@@ -160,8 +160,8 @@ object ConfigResolver {
         id = OemProfile.GENERIC_ID,
         oem = "generic",
         os = "Android",
-        displayName = "Chưa có profile",
-        assistantName = "trợ lý gốc",
+        displayName = "暂无配置",
+        assistantName = "原厂助手",
         wakePhrase = null,
         verified = false,
         match = emptyList(),
@@ -171,7 +171,7 @@ object ConfigResolver {
         shellWatch = null,
         cooldownMs = 1600,
         dismissDelayMs = 500,
-        autostartHint = "Cài đặt → Ứng dụng → AI Key Bridge → bật Tự khởi chạy và Pin không hạn chế.",
+        autostartHint = "设置 → 应用 → AI Key Bridge → 开启自启动并设为无限制耗电。",
         provisioning = emptyList(),
         restore = emptyList(),
     )

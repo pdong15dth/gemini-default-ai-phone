@@ -67,18 +67,18 @@ fun ProfilesScreen(
             ScreenTitle("Profile ROM", size = 26.sp)
             Gap(10.dp)
             BodyText(
-                "Máy: ${device.displayName}. " +
-                    (detected?.let { "Tự nhận diện ra ${it.displayName}." } ?: "Chưa có profile khớp hãng này."),
+                "设备：${device.displayName}。" +
+                    (detected?.let { "自动识别为 ${it.displayName}。" } ?: "暂无匹配该厂商的配置。"),
                 13.5.sp,
                 Muted,
                 lineHeight = 20.sp,
             )
 
-            SectionLabel("Chọn hãng", Modifier.padding(top = 10.dp))
+            SectionLabel("选择厂商", Modifier.padding(top = 10.dp))
             Panel {
                 ProfileRow(
-                    name = "Tự nhận diện",
-                    subtitle = "→ ${detected?.displayName ?: "chưa có · chỉ dùng trigger tự dò"}",
+                    name = "自动识别",
+                    subtitle = "→ ${detected?.displayName ?: "暂无 · 仅使用自动探测触发器"}",
                     selected = !config.manualProfile,
                     tag = null,
                     onClick = { onSelect(null) },
@@ -88,14 +88,14 @@ fun ProfilesScreen(
                         name = profile.displayName,
                         subtitle = "${profile.assistantName} · ${profile.os} · ${profile.triggers.size} trigger",
                         selected = config.manualProfile && config.profile.id == profile.id,
-                        tag = if (profile.verified) "đã kiểm chứng" to Accent else "beta" to Warn,
+                        tag = if (profile.verified) "已验证" to Accent else "beta" to Warn,
                         matched = profile.id == config.detectedProfileId,
                         onClick = { onSelect(profile.id) },
                     )
                 }
                 ProfileRow(
-                    name = "Hãng khác",
-                    subtitle = "chỉ dùng trigger tự dò",
+                    name = "其他厂商",
+                    subtitle = "仅使用自动探测的触发器",
                     selected = config.manualProfile && config.profile.isGeneric,
                     tag = null,
                     divider = false,
@@ -104,8 +104,8 @@ fun ProfilesScreen(
             }
             Gap(12.dp)
             BodyText(
-                "Profile beta lấy tên gói và tên cửa sổ trợ lý từ thông tin công khai, chưa thử trên máy thật. " +
-                    "Nếu bấm nút AI mà app không phản ứng, dùng Dò trợ lý để lưu đúng cửa sổ của máy bạn.",
+                "beta 配置取自公开信息的包名和助手窗口名，尚未在真机上验证。" +
+                    "如果按 AI 键应用没有反应，请使用“探测助手”保存你设备的正确窗口。",
                 11.sp,
                 TextFaint,
                 Modifier.padding(horizontal = 2.dp),
@@ -113,7 +113,7 @@ fun ProfilesScreen(
             )
         }
         OutlineCta(
-            text = "Dò cửa sổ trợ lý",
+            text = "探测助手窗口",
             onClick = onOpenTriggers,
             icon = R.drawable.lc_scan_search,
             iconTint = Accent,
@@ -151,7 +151,7 @@ internal fun ProfileRow(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (matched) StatusDot(Accent, 5.dp)
-                MonoText(if (matched) "khớp máy này · $subtitle" else subtitle, 9.sp, TextFaint)
+                MonoText(if (matched) "匹配此设备 · $subtitle" else subtitle, 9.sp, TextFaint)
             }
         }
         Box(

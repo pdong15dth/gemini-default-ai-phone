@@ -97,7 +97,7 @@ class TriggerEngine(
         val config = source.current()
         fire(
             config = config,
-            label = "Lối tắt Gọi AI",
+            label = "唤起 AI 快捷方式",
             detail = "shortcut",
             dismiss = false,
             actionMode = mode ?: config.shortcutAction,
@@ -125,7 +125,7 @@ class TriggerEngine(
             } catch (throwable: Throwable) {
                 Diagnostics.error("flow", throwable.message ?: throwable.toString())
                 RuntimeStatus.setState(RedirectState.FAILED)
-                FlowOutcome(false, "lỗi: ${throwable.javaClass.simpleName}")
+                FlowOutcome(false, "出错: ${throwable.javaClass.simpleName}")
             } finally {
                 busy.set(false)
             }
@@ -159,15 +159,15 @@ class TriggerEngine(
         val power = service.getSystemService(PowerManager::class.java)
         val locked = keyguard?.isKeyguardLocked == true
         if (locked && !app.lockScreen) {
-            Diagnostics.warn("guard", "Máy đang khóa và chế độ màn hình khóa đang tắt.")
+            Diagnostics.warn("guard", "设备已锁定且锁屏模式已关闭。")
             RuntimeStatus.setState(RedirectState.FAILED)
-            return FlowOutcome(false, "máy khóa · chế độ khóa tắt")
+            return FlowOutcome(false, "设备锁定 · 锁屏模式关闭")
         }
 
         if (dismiss) {
             RuntimeStatus.setState(RedirectState.DISMISSING)
             val backed = service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
-            Diagnostics.info("dismiss", if (backed) "Đã gửi Back" else "Back bị hệ thống từ chối")
+            Diagnostics.info("dismiss", if (backed) "已发送 Back" else "Back 被系统拒绝")
             delay(config.dismissDelayMs)
         }
 
@@ -202,38 +202,38 @@ class TriggerEngine(
         var launched = usedOverlay || launchDirect(target, needsActivity)
         if (!launched) {
             RuntimeStatus.setState(RedirectState.FAILED)
-            return FlowOutcome(false, "không mở được ${target.displayName}")
+            return FlowOutcome(false, "无法打开 ${target.displayName}")
         }
 
         RuntimeStatus.setState(RedirectState.WAITING)
         var appeared = waitForTarget(config, config.micTimeoutMs)
         if (!appeared && usedOverlay) {
-            Diagnostics.warn("wait", "Lớp phủ không hiện — mở thẳng app ${target.displayName}.")
+            Diagnostics.warn("wait", "浮层未显示 — 直接打开应用 ${target.displayName}。")
             RuntimeStatus.setState(RedirectState.LAUNCHING)
             usedOverlay = false
             launched = launchDirect(target, needsActivity)
             if (launched) appeared = waitForTarget(config, config.micTimeoutMs)
         }
         if (!appeared && !usedOverlay && shizukuGranted() && tryShellPackage(target, wake = needsActivity)) {
-            Diagnostics.info("launch", "Mở ${target.displayName} qua quyền shell (vượt chặn chạy nền của ROM).")
+            Diagnostics.info("launch", "通过 shell 权限打开 ${target.displayName} (绕过 ROM 的后台运行限制)。")
             appeared = waitForTarget(config, config.micTimeoutMs)
         }
 
         if (!appeared) {
             val hint = if (config.profile.oem == "xiaomi") {
-                " (kiểm tra Quyền khác → Mở cửa sổ mới khi chạy trong nền của AI Key Bridge)"
+                " (请检查“其他权限”→“AI Key Bridge 后台运行时弹出新窗口”)"
             } else {
                 ""
             }
-            Diagnostics.error("wait", "Không thấy cửa sổ ${target.displayName} sau ${config.micTimeoutMs}ms$hint.")
+            Diagnostics.error("wait", "未找到 ${target.displayName} 窗口 — 已超过 ${config.micTimeoutMs}ms$hint。")
             RuntimeStatus.setState(RedirectState.FAILED)
-            return FlowOutcome(false, "timeout ${config.micTimeoutMs}ms · không thấy ${target.displayName}")
+            return FlowOutcome(false, "超时 ${config.micTimeoutMs}ms · 未找到 ${target.displayName}")
         }
 
-        Diagnostics.success("launch", "Đã thấy cửa sổ ${target.displayName}.")
+        Diagnostics.success("launch", "已找到 ${target.displayName} 窗口。")
 
         val voice = target.voiceUi
-        val via = if (usedOverlay) "lớp phủ" else "app"
+        val via = if (usedOverlay) "浮层" else "app"
         val shouldTapMic = when (actionMode) {
             ActionMode.GEMINI_SCREEN -> false
             ActionMode.GEMINI_VOICE -> true
@@ -241,17 +241,17 @@ class TriggerEngine(
         }
         if (!shouldTapMic || voice == null) {
             RuntimeStatus.setState(RedirectState.DONE)
-            return FlowOutcome(true, if (voice == null) "đã mở $via" else "$via · micro: tắt")
+            return FlowOutcome(true, if (voice == null) "已打开 $via" else "$via · 麦克风: 关闭")
         }
 
         RuntimeStatus.setState(RedirectState.TAPPING)
         val tap = tapMicWithRetry(config)
         RuntimeStatus.setState(RedirectState.DONE)
         return if (tap.ok) {
-            Diagnostics.success("mic", "Đã bật Micro · ${tap.label}.")
+            Diagnostics.success("mic", "已开启麦克风 · ${tap.label}。")
             FlowOutcome(true, "$via · micro: ${tap.label}")
         } else {
-            Diagnostics.warn("mic", "Không bấm được Micro — người dùng cần chạm tay.")
+            Diagnostics.warn("mic", "无法点击麦克风 — 需要用户手动点击。")
             FlowOutcome(false, "$via · micro: ${tap.label}", micFailed = true)
         }
     }
@@ -271,10 +271,10 @@ class TriggerEngine(
         val intent = Intent(service, TriggerActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         service.startActivity(intent)
-        Diagnostics.info("launch", "Mở TriggerActivity cho màn hình khóa / màn hình tắt.")
+        Diagnostics.info("launch", "为锁屏 / 息屏打开 TriggerActivity。")
         true
     } catch (throwable: Throwable) {
-        Diagnostics.error("launch", "Không mở được TriggerActivity: ${throwable.message}")
+        Diagnostics.error("launch", "无法打开 TriggerActivity: ${throwable.message}")
         false
     }
 
@@ -301,7 +301,7 @@ class TriggerEngine(
         }
         val result = shell.exec("input keyevent $keyevent")
         if (!result.ok) {
-            Diagnostics.warn("launch", "keyevent $keyevent lỗi: ${result.output}")
+            Diagnostics.warn("launch", "keyevent $keyevent 出错: ${result.output}")
         }
         return result.ok
     }

@@ -68,10 +68,10 @@ fun AppPickerScreen(
     Column(modifier.fillMaxSize()) {
         SubHeader(onBack = onBack)
         Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 14.dp)) {
-            ScreenTitle("Chọn ứng dụng", size = 26.sp)
+            ScreenTitle("选择应用", size = 26.sp)
             Gap(10.dp)
             BodyText(
-                "App sẽ được mở thay trợ lý gốc. App ngoài danh sách đích có sẵn không được tự bật Micro.",
+                "应用将被打开以替代原厂助手。不在预设目标列表中的应用无法自动开启麦克风。",
                 13.5.sp,
                 Muted,
                 lineHeight = 20.sp,
@@ -89,7 +89,7 @@ fun AppPickerScreen(
             ) {
                 LucideIcon(R.drawable.lc_scan_search, TextDim, 15.dp)
                 Box(Modifier.weight(1f)) {
-                    if (query.isEmpty()) BodyText("Tìm theo tên hoặc gói", 13.5.sp, TextFaint)
+                    if (query.isEmpty()) BodyText("按名称或包名搜索", 13.5.sp, TextFaint)
                     BasicTextField(
                         value = query,
                         onValueChange = { query = it },
@@ -134,7 +134,7 @@ fun AppPickerScreen(
                     }
                 }
                 if (filtered.isEmpty()) {
-                    item { BodyText("Không có app nào khớp.", 12.sp, TextFaint, Modifier.padding(vertical = 18.dp)) }
+                    item { BodyText("没有匹配的应用。", 12.sp, TextFaint, Modifier.padding(vertical = 18.dp)) }
                 }
             }
         }

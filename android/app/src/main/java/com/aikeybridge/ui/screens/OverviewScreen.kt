@@ -157,7 +157,7 @@ fun OverviewScreen(
     }
 
     Column(modifier.fillMaxSize()) {
-        TabHeader("AI Key Bridge", "Trang chủ") {
+        TabHeader("AI Key Bridge", "首页") {
             Chip(
                 text = config.profile.displayName,
                 dot = if (config.profile.verified) Accent else Warn,
@@ -188,19 +188,19 @@ fun OverviewScreen(
 
             // 2. LỘ TRÌNH 3 BƯỚC TRỰC QUAN
             SectionLabel(
-                "Thiết lập (3 bước)",
+                "设置（3 步）",
                 Modifier.padding(top = 2.dp),
-                action = if (permissions.ready && scriptOn && bankSafe) "Hoàn tất 3/3 ✓" else null,
+                action = if (permissions.ready && scriptOn && bankSafe) "完成 3/3 ✓" else null,
             )
 
             // --- BƯỚC 1: CẤP QUYỀN CƠ BẢN ---
             StepCard(
                 stepNumber = 1,
-                title = "Cấp quyền cơ bản",
+                title = "授予基础权限",
                 subtitle = if (missingRequired.isEmpty()) {
-                    "Đã bật đủ ${requiredGuideItems.size}/${requiredGuideItems.size} quyền bắt buộc"
+                    "已全部开启 ${requiredGuideItems.size}/${requiredGuideItems.size} 项必需权限"
                 } else {
-                    "Thiếu ${missingRequired.size} quyền bắt buộc · Bấm để bật"
+                    "缺少 ${missingRequired.size} 项必需权限 · 点击开启"
                 },
                 completed = missingRequired.isEmpty(),
                 expanded = step1Expanded,
@@ -235,7 +235,7 @@ fun OverviewScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     BodyText(
-                        "Hướng dẫn thêm: Màn hình khóa, Giọng nói & Nút AI",
+                        "更多指导：锁屏、语音与 AI 按键",
                         12.sp,
                         Accent,
                         weight = FontWeight.Medium,
@@ -251,12 +251,12 @@ fun OverviewScreen(
 
             StepCard(
                 stepNumber = 2,
-                title = "Bật Script nền",
+                title = "开启后台脚本",
                 subtitle = when {
-                    scriptStatus.busy -> "Đang kích hoạt & bật Script…"
-                    scriptOn -> "Đang chạy ngầm trong RAM"
-                    permissions.shizukuGranted -> "Đã kết nối công cụ chạy lệnh · Sẵn sàng bật"
-                    else -> "Cần kết nối Gỡ lỗi không dây (6 số) hoặc Shizuku"
+                    scriptStatus.busy -> "正在激活并开启脚本…"
+                    scriptOn -> "正在内存中后台运行"
+                    permissions.shizukuGranted -> "已连接命令执行工具 · 可随时开启"
+                    else -> "需连接无线调试（6 位）或 Shizuku"
                 },
                 completed = scriptOn,
                 expanded = step2Expanded,
@@ -264,14 +264,14 @@ fun OverviewScreen(
             ) {
                 if (config.shellWatch == null) {
                     BodyText(
-                        "${config.profile.displayName} chưa có mẫu cửa sổ mặc định. Hãy bấm Dò cửa sổ trợ lý để tự bắt cửa sổ.",
+                        "${config.profile.displayName} 暂无默认窗口样本。请点击探测助手窗口以自动捕获窗口。",
                         12.5.sp,
                         Muted,
                         lineHeight = 18.sp,
                     )
                     Gap(10.dp)
                     OutlineCta(
-                        text = "Dò cửa sổ trợ lý gốc",
+                        text = "探测原厂助手窗口",
                         icon = R.drawable.lc_scan_search,
                         iconTint = Accent,
                         onClick = onOpenTriggers,
@@ -279,11 +279,11 @@ fun OverviewScreen(
                     )
                 } else if (permissions.shizukuGranted) {
                     val primaryText = when {
-                        scriptStatus.busy -> "Đang kích hoạt & bật Script…"
-                        !bankSafe && scriptOn -> "Cập nhật Script & Tắt Gỡ lỗi"
-                        !bankSafe -> "Bật Script & Tự tắt Gỡ lỗi"
-                        scriptOn -> "Cập nhật lại Script nền"
-                        else -> "Kích hoạt & Bật Script nền"
+                        scriptStatus.busy -> "正在激活并开启脚本…"
+                        !bankSafe && scriptOn -> "更新脚本并关闭调试"
+                        !bankSafe -> "开启脚本并自动关闭调试"
+                        scriptOn -> "重新更新后台脚本"
+                        else -> "激活并开启后台脚本"
                     }
                     PrimaryCta(
                         text = primaryText,
@@ -298,14 +298,14 @@ fun OverviewScreen(
                         Gap(8.dp)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlineCta(
-                                text = "Kiểm tra lại",
+                                text = "重新检查",
                                 onClick = onCheckScript,
                                 modifier = Modifier.weight(1f),
                                 height = 40.dp,
                                 radius = 12.dp,
                             )
                             OutlineCta(
-                                text = "Tắt Script",
+                                text = "关闭脚本",
                                 onClick = onStopScript,
                                 modifier = Modifier.weight(1f),
                                 height = 40.dp,
@@ -315,19 +315,19 @@ fun OverviewScreen(
                     }
                 } else {
                     BodyText(
-                        "Ghép nối 6 số Gỡ lỗi không dây (chỉ cần làm 1 lần) hoặc bật Shizuku để kích hoạt Script.",
+                        "配对 6 位无线调试（只需 1 次）或开启 Shizuku 以激活脚本。",
                         12.5.sp,
                         Muted,
                         lineHeight = 18.sp,
                     )
                     Gap(10.dp)
                     val connectText = when {
-                        preferShizuku && permissions.shizukuBinderAlive -> "Cấp quyền Shizuku ngay"
-                        preferShizuku && permissions.shizukuAppInstalled -> "Mở ứng dụng Shizuku"
-                        preferShizuku -> "Cài đặt / Mở Shizuku"
-                        permissions.shizukuRunning -> "Kết nối công cụ chạy lệnh"
-                        canAutoConnectWireless -> "Kết nối Engine (Gỡ lỗi không dây)"
-                        else -> "Ghép nối Gỡ lỗi không dây (6 số)"
+                        preferShizuku && permissions.shizukuBinderAlive -> "立即授予 Shizuku 权限"
+                        preferShizuku && permissions.shizukuAppInstalled -> "打开 Shizuku 应用"
+                        preferShizuku -> "设置 / 打开 Shizuku"
+                        permissions.shizukuRunning -> "连接命令执行工具"
+                        canAutoConnectWireless -> "连接 Engine（无线调试）"
+                        else -> "配对无线调试（6 位）"
                     }
                     val connectAction: () -> Unit = when {
                         preferShizuku -> onConnectShizuku
@@ -346,9 +346,9 @@ fun OverviewScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlineCta(
                             text = if (preferShizuku) {
-                                if (canAutoConnectWireless) "Dùng Engine nội bộ" else "Ghép nối 6 số"
+                                if (canAutoConnectWireless) "使用内置引擎" else "6 位配对"
                             } else {
-                                if (permissions.shizukuBinderAlive) "Cấp quyền Shizuku" else "Dùng Shizuku"
+                                if (permissions.shizukuBinderAlive) "授予 Shizuku 权限" else "使用 Shizuku"
                             },
                             onClick = if (preferShizuku) {
                                 if (canAutoConnectWireless) onConnectBuiltInEngine else onStartWirelessPairing
@@ -362,7 +362,7 @@ fun OverviewScreen(
                         val shizukuGuideIdx = guideItems.indexOfFirst { it.id == "shizuku" }
                         if (shizukuGuideIdx >= 0) {
                             OutlineCta(
-                                text = "Ảnh hướng dẫn",
+                                text = "指导图片",
                                 onClick = { activeGuideIndex = shizukuGuideIdx },
                                 modifier = Modifier.weight(1f),
                                 height = 40.dp,
@@ -385,7 +385,7 @@ fun OverviewScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     MonoText(
-                        "Chi tiết kỹ thuật & ${setup.steps.size} lệnh hệ thống",
+                        "技术详情与 ${setup.steps.size} 条系统命令",
                         9.5.sp,
                         TextLabel,
                     )
@@ -406,13 +406,13 @@ fun OverviewScreen(
                         MonoText(
                             when {
                                 scriptStatus.running == true && scriptStatus.detachedFromAdbd == true ->
-                                    "Tiến trình: pid ${scriptStatus.pid} · đã tách khỏi adbd · ${WatchScript.PATH}"
+                                    "进程：pid ${scriptStatus.pid} · 已脱离 adbd · ${WatchScript.PATH}"
                                 scriptStatus.running == true ->
-                                    "Tiến trình: pid ${scriptStatus.pid} · đang chạy · ${WatchScript.PATH}"
+                                    "进程：pid ${scriptStatus.pid} · 运行中 · ${WatchScript.PATH}"
                                 scriptStartedThisBoot ->
-                                    "Tiến trình: đã khởi chạy trong phiên bật máy này"
+                                    "进程：本次开机以来已启动"
                                 else ->
-                                    "Tiến trình: chưa chạy (${WatchScript.PATH})"
+                                    "进程：未运行（${WatchScript.PATH}）"
                             },
                             9.sp,
                             if (scriptOn) Accent else TextFaint,
@@ -420,9 +420,9 @@ fun OverviewScreen(
                         )
                         Segmented(
                             options = listOf(
-                                SegmentOption("Tự động (Cả 2)"),
+                                SegmentOption("自动（两者）"),
                                 SegmentOption("Shizuku"),
-                                SegmentOption("Engine nội bộ"),
+                                SegmentOption("内置引擎"),
                             ),
                             selected = when (settings.shellBackend) {
                                 ShellBackend.AUTO -> 0
@@ -451,9 +451,9 @@ fun OverviewScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                BodyText("Bảng ${setup.steps.size} lệnh kích hoạt & ADB máy tính", 12.5.sp, TextMain)
+                                BodyText("${setup.steps.size} 条激活命令与电脑 ADB 列表", 12.5.sp, TextMain)
                                 MonoText(
-                                    if (passedCount > 0) "Đã xác minh $passedCount/${setup.steps.size} lệnh" else "Xem từng lệnh hoặc copy mã ADB",
+                                    if (passedCount > 0) "已验证 $passedCount/${setup.steps.size} 条命令" else "查看每条命令或复制 ADB 码",
                                     9.sp,
                                     TextFaint,
                                 )
@@ -467,11 +467,11 @@ fun OverviewScreen(
             // --- BƯỚC 3: TẮT GỠ LỖI ---
             StepCard(
                 stepNumber = 3,
-                title = "Tắt Gỡ lỗi",
+                title = "关闭调试",
                 subtitle = if (bankSafe) {
-                    "Đã tắt · Dùng Ngân hàng & VNeID"
+                    "已关闭 · 可使用银行和 VNeID"
                 } else {
-                    "Cần tắt để dùng Ngân hàng & VNeID"
+                    "需关闭后才能使用银行和 VNeID"
                 },
                 completed = bankSafe,
                 expanded = step3Expanded,
@@ -480,7 +480,7 @@ fun OverviewScreen(
                 if (!bankSafe) {
                     if (permissions.shizukuGranted) {
                         PrimaryCta(
-                            text = "Tắt Gỡ lỗi ngay",
+                            text = "立即关闭调试",
                             onClick = onLockDevMode,
                             leadingIcon = R.drawable.lc_shield_check,
                             modifier = Modifier.fillMaxWidth(),
@@ -490,7 +490,7 @@ fun OverviewScreen(
                     } else {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             PrimaryCta(
-                                text = "Mở Tùy chọn nhà phát triển",
+                                text = "打开开发者选项",
                                 onClick = { Intents.openDeveloperSettings(context) },
                                 trailingIcon = R.drawable.lc_arrow_up_right,
                                 modifier = Modifier.weight(1f),
@@ -500,7 +500,7 @@ fun OverviewScreen(
                             val devGuideIdx = guideItems.indexOfFirst { it.id == "dev_options" }
                             if (devGuideIdx >= 0) {
                                 OutlineCta(
-                                    text = "Ảnh",
+                                    text = "图片",
                                     onClick = { activeGuideIndex = devGuideIdx },
                                     height = 44.dp,
                                     radius = 13.dp,
@@ -510,7 +510,7 @@ fun OverviewScreen(
                     }
                 } else {
                     OutlineCta(
-                        text = "Mở Tùy chọn nhà phát triển",
+                        text = "打开开发者选项",
                         onClick = { Intents.openDeveloperSettings(context) },
                         modifier = Modifier.fillMaxWidth(),
                         height = 40.dp,
@@ -558,10 +558,10 @@ private fun HeroStatusCard(
     val allGood = permissions.ready && (scriptOn || oneTime) && bankSafe && !romChanged
     val stateColor = if (allGood) Accent else Warn
     val statusText = when {
-        scriptBusy -> "ĐANG KÍCH HOẠT…"
-        allGood -> "ĐANG HOẠT ĐỘNG ✓"
-        scriptOn -> "ĐANG CHẠY NGẦM"
-        else -> "CHƯA KÍCH HOẠT"
+        scriptBusy -> "正在激活…"
+        allGood -> "运行中 ✓"
+        scriptOn -> "后台运行中"
+        else -> "未激活"
     }
 
     val shape = RoundedCornerShape(20.dp)
@@ -603,7 +603,7 @@ private fun HeroStatusCard(
 
         if (romChanged && onOpenSetup != null) {
             PrimaryCta(
-                text = "Chạy lại kích hoạt",
+                text = "重新运行激活",
                 onClick = onOpenSetup,
                 trailingIcon = R.drawable.lc_arrow_right,
                 modifier = Modifier.fillMaxWidth(),
@@ -623,13 +623,13 @@ private fun HeroStatusCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            MiniStat("Hôm nay", "${summary.today} lượt")
+            MiniStat("今天", "${summary.today} 次")
             StatDivider()
-            MiniStat("Thành công", summary.rate?.let { "$it%" } ?: "—")
+            MiniStat("成功", summary.rate?.let { "$it%" } ?: "—")
             StatDivider()
             MiniStat(
-                "Gần nhất",
-                summary.last?.let { Format.relative(it.at, now) } ?: "chưa có",
+                "最近",
+                summary.last?.let { Format.relative(it.at, now) } ?: "暂无",
             )
         }
     }

@@ -6,24 +6,28 @@
   "display_name": "OPPO / OnePlus / Realme",
   "assistant_name": "Breeno",
   "verified": false,
-  "match": ["oppo", "oneplus", "realme"],
+  "match": [
+    "oppo",
+    "oneplus",
+    "realme"
+  ],
   "assistant_packages": [
     "com.heytap.speechassist",
     "com.coloros.speechassist"
   ],
   "cooldown_ms": 1600,
   "dismiss_delay_ms": 500,
-  "autostart_hint": "Cài đặt → Ứng dụng → Quản lý ứng dụng → AI Key Bridge → Tự khởi chạy + Cho phép hoạt động nền.",
+  "autostart_hint": "设置 → 应用 → 应用管理 → AI Key Bridge → 自启动 + 允许后台运行。",
   "triggers": [
     {
       "id": "breeno_heytap",
-      "label": "Breeno / nút Action",
+      "label": "Breeno / Action 键",
       "package": "com.heytap.speechassist",
       "class_regex": ".*(SpeechAssist|FloatWindow|Floating|Breeno).*"
     },
     {
       "id": "breeno_coloros",
-      "label": "Breeno (ColorOS cũ)",
+      "label": "Breeno（旧版 ColorOS）",
       "package": "com.coloros.speechassist",
       "class_regex": ".*(SpeechAssist|FloatWindow|Floating|Breeno).*"
     }

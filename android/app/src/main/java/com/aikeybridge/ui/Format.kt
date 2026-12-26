@@ -17,10 +17,10 @@ object Format {
         val diff = (now - at).coerceAtLeast(0)
         val minutes = diff / 60_000
         return when {
-            minutes < 1 -> "vừa xong"
-            minutes < 60 -> "$minutes phút trước"
-            minutes < 24 * 60 -> "${minutes / 60} giờ trước"
-            else -> "${minutes / (24 * 60)} ngày trước"
+            minutes < 1 -> "刚刚"
+            minutes < 60 -> "$minutes 分钟前"
+            minutes < 24 * 60 -> "${minutes / 60} 小时前"
+            else -> "${minutes / (24 * 60)} 天前"
         }
     }
 
@@ -48,15 +48,15 @@ object Format {
             parts.size >= 4 && parts[0] == "settings" && parts[1] == "put" ->
                 "${parts[2]} ${parts[3]}" to "→ ${parts.getOrNull(4)?.substringBefore('/')?.let(::friendly) ?: ""}"
             parts.size >= 4 && parts[0] == "settings" && parts[1] == "delete" ->
-                "${parts[2]} ${parts[3]}" to "xoá giá trị"
+                "${parts[2]} ${parts[3]}" to "清除值"
             parts.size >= 5 && parts[0] == "cmd" && parts[1] == "appops" ->
                 "appops ${shortPkg(parts[3])}" to listOfNotNull(parts.getOrNull(4), parts.getOrNull(5)).joinToString(" · ")
             parts.size >= 5 && parts[0] == "cmd" && parts[1] == "role" ->
                 "role ${parts[3].substringAfterLast('.').lowercase()}" to
-                    (if (parts[2].startsWith("remove")) "bỏ ${friendly(parts[4])}" else "→ ${friendly(parts[4])}")
+                    (if (parts[2].startsWith("remove")) "移除 ${friendly(parts[4])}" else "→ ${friendly(parts[4])}")
             parts.size >= 4 && parts[0] == "cmd" && parts[1] == "locale" ->
                 "locale ${shortPkg(parts[3])}" to
-                    (parts.getOrNull(5)?.takeUnless { it == "\"\"" } ?: "xoá locale riêng")
+                    (parts.getOrNull(5)?.takeUnless { it == "\"\"" } ?: "清除独立语言设置")
             else -> command.take(40) to ""
         }
     }

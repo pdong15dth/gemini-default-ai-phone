@@ -6,17 +6,21 @@
   "display_name": "Nubia / RedMagic",
   "assistant_name": "Mora",
   "verified": false,
-  "match": ["nubia", "redmagic", "red magic"],
+  "match": [
+    "nubia",
+    "redmagic",
+    "red magic"
+  ],
   "assistant_packages": [
     "cn.nubia.voiceassist"
   ],
   "cooldown_ms": 1600,
   "dismiss_delay_ms": 500,
-  "autostart_hint": "Cài đặt → Ứng dụng → AI Key Bridge → Pin → Không hạn chế, và bật Tự khởi chạy.",
+  "autostart_hint": "设置 → 应用 → AI Key Bridge → 电池 → 无限制，并开启自启动。",
   "triggers": [
     {
       "id": "mora_panel",
-      "label": "Mora / phím cạnh máy",
+      "label": "Mora / 机身侧键",
       "package": "cn.nubia.voiceassist",
       "class_regex": ".*(Activity|Window|Float|Panel).*"
     }

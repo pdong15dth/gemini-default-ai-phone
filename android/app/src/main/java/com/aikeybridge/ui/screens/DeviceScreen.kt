@@ -69,7 +69,7 @@ fun DeviceScreen(
 
     Column(modifier.fillMaxSize()) {
         SubHeader(onBack = onBack) {
-            MonoText("BƯỚC 1 / 4", 10.sp, TextDim, letterSpacing = 1.2.sp)
+            MonoText("第 1 / 4 步", 10.sp, TextDim, letterSpacing = 1.2.sp)
         }
         Column(
             Modifier
@@ -77,10 +77,10 @@ fun DeviceScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(start = 26.dp, end = 26.dp, top = 14.dp, bottom = 16.dp),
         ) {
-            ScreenTitle("Máy của bạn")
+            ScreenTitle("你的设备")
             Gap(10.dp)
             BodyText(
-                "App tự nhận diện hãng và ROM để biết trợ lý gốc trông như thế nào. Sai thì chọn lại bên dưới.",
+                "应用会自动识别厂商和 ROM，以判断原厂助手的形式。如有不对，可在下方重新选择。",
                 13.5.sp,
                 Muted,
                 lineHeight = 20.sp,
@@ -128,9 +128,9 @@ fun DeviceScreen(
                         StatusDot(if (detected != null) Accent else Warn, 6.dp)
                         MonoText(
                             when {
-                                detected == null -> "chưa có profile cho ${device.manufacturer.lowercase()}"
-                                detected.verified -> "nhận diện: ${detected.displayName}"
-                                else -> "nhận diện: ${detected.displayName} · beta"
+                                detected == null -> "暂无 ${device.manufacturer.lowercase()} 的配置"
+                                detected.verified -> "识别为：${detected.displayName}"
+                                else -> "识别为：${detected.displayName} · beta"
                             },
                             9.5.sp,
                             if (detected != null) TextLabel else Warn,
@@ -139,21 +139,21 @@ fun DeviceScreen(
                 }
             }
 
-            SectionLabel("Hãng điện thoại", Modifier.padding(top = 14.dp))
+            SectionLabel("手机厂商", Modifier.padding(top = 14.dp))
             Panel {
                 profiles.forEach { profile ->
                     ProfileRow(
                         name = profile.displayName,
                         subtitle = "${profile.assistantName} · ${profile.os}",
                         selected = selected == profile.id,
-                        tag = if (profile.verified) "đã kiểm chứng" to Accent else "beta" to Warn,
+                        tag = if (profile.verified) "已验证" to Accent else "beta" to Warn,
                         matched = profile.id == detected?.id,
                         onClick = { selected = profile.id },
                     )
                 }
                 ProfileRow(
-                    name = "Hãng khác",
-                    subtitle = "dò cửa sổ trợ lý sau khi cấp quyền",
+                    name = "其他厂商",
+                    subtitle = "授权后探测助手窗口",
                     selected = selected == OemProfile.GENERIC_ID,
                     tag = null,
                     divider = false,
@@ -164,11 +164,11 @@ fun DeviceScreen(
             BodyText(
                 when {
                     chosen == null ->
-                        "Không sao — sau bước Cấp quyền, vào Cài đặt → Trợ lý gốc & trigger, bấm Dò rồi gọi trợ lý của máy để app học cửa sổ đó."
+                        "没关系——在“授权”步骤之后，进入 设置 → 原厂助手与触发器，点击“探测”，然后调用你设备的助手，让应用学习该窗口。"
                     !chosen.verified ->
-                        "Profile ${chosen.displayName} đang ở mức beta, chưa thử trên máy thật. Nếu gọi ${chosen.assistantName} mà app không phản ứng, dùng Dò trợ lý."
+                        "${chosen.displayName} 配置目前为 beta，尚未在真机上验证。如果唤起 ${chosen.assistantName} 时应用没有反应，请使用“探测助手”。"
                     else ->
-                        "${chosen.displayName} đã được kiểm chứng trên máy thật với ${chosen.assistantName}."
+                        "${chosen.displayName} 已在真机上针对 ${chosen.assistantName} 验证通过。"
                 },
                 11.sp,
                 TextFaint,
@@ -185,9 +185,9 @@ fun DeviceScreen(
             val keepsAuto = selected == (detected?.id ?: OemProfile.GENERIC_ID)
             PrimaryCta(
                 text = when {
-                    !keepsAuto -> "Dùng lựa chọn này · Tiếp tục"
-                    detected != null -> "Đúng máy này · Tiếp tục"
-                    else -> "Tiếp tục"
+                    !keepsAuto -> "使用此选项 · 继续"
+                    detected != null -> "正是此设备 · 继续"
+                    else -> "继续"
                 },
                 onClick = { onConfirm(if (keepsAuto) null else selected) },
                 modifier = Modifier.fillMaxWidth(),
